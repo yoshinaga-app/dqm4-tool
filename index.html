@@ -607,9 +607,8 @@
       <!-- 新規保存フォーム -->
       <div class="flex items-center gap-1.5 shrink-0">
         <input id="recipe-name-input" type="text" maxlength="24" placeholder="モンスター名メモ（例: ダークドレアム）"
-          onkeydown="if (event.key === 'Enter') saveCurrentRecipe()"
           class="flex-1 h-10 px-3 rounded-xl bg-navy-950 border border-slate-700 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
-        <button type="button" onclick="saveCurrentRecipe()"
+        <button id="recipe-save-btn" type="button" onclick="saveCurrentRecipe()"
           class="h-10 px-3.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black active:scale-[0.96] shrink-0">＋ 保存</button>
       </div>
 
@@ -1945,6 +1944,15 @@
         }`;
       }
 
+      const quickSaveBtn = document.getElementById('quick-save-recipe-btn');
+      if (quickSaveBtn) {
+        quickSaveBtn.textContent = activeRec ? '＋ 上書き保存' : '＋ 保存';
+        quickSaveBtn.classList.toggle('bg-amber-500', true);
+        quickSaveBtn.classList.toggle('border-amber-300', true);
+        quickSaveBtn.classList.toggle('bg-emerald-500', false);
+        quickSaveBtn.classList.toggle('border-emerald-300', false);
+      }
+
       const pri = state.primaryStat;
       const priPt = cand.points[pri];
       const priPct = calcBoostPercent(priPt, state.plusValue).toFixed(1);
@@ -2629,6 +2637,7 @@
       state.checkedNodes = {};
       state.nodeMemos = {};
       state.goalSkills = ['', '', ''];
+      state.activeRecipeId = null;
       [0, 1, 2].forEach(i => {
         const el = document.getElementById(`goal-skill-input-${i}`);
         if (el) el.value = '';
@@ -2637,6 +2646,7 @@
       renderGoalSkillsSection();
       renderTreeCardsOnly();
       renderSummaryBar();
+      renderSavedRecipes();
 
       const btn = document.getElementById('clear-memos-btn');
       if (btn) {
@@ -2691,9 +2701,7 @@
         ? (childMemoName || defaultName)
         : ((input.value || '').trim() || childMemoName || defaultName);
 
-      const recipe = {
-        id: 'rec_' + Date.now(),
-        name,
+      const snapshot = {
         targetFamily: state.targetFamily,
         rank: state.rank,
         plusValue: state.plusValue,
@@ -2706,8 +2714,22 @@
         goalSkills: [...state.goalSkills],
       };
 
-      state.savedRecipes.unshift(recipe);
-      state.activeRecipeId = recipe.id;
+      const activeRecipe = state.activeRecipeId
+        ? state.savedRecipes.find(r => r.id === state.activeRecipeId)
+        : null;
+
+      if (activeRecipe) {
+        Object.assign(activeRecipe, snapshot);
+        activeRecipe.name = name;
+      } else {
+        const recipe = {
+          id: 'rec_' + Date.now(),
+          name,
+          ...snapshot,
+        };
+        state.savedRecipes.unshift(recipe);
+        state.activeRecipeId = recipe.id;
+      }
       persistRecipesToStorage();
       if (input) input.value = '';
       renderSavedRecipes();
@@ -2716,11 +2738,11 @@
       if (useDefaultName) {
         const saveBtn = document.getElementById('quick-save-recipe-btn');
         if (saveBtn) {
-          saveBtn.textContent = '✓ 保存';
+          saveBtn.textContent = activeRecipe ? '✓ 上書き保存' : '✓ 保存';
           saveBtn.classList.add('bg-emerald-500', 'border-emerald-300');
           saveBtn.classList.remove('bg-amber-500', 'border-amber-300');
           setTimeout(() => {
-            saveBtn.textContent = '＋ 保存';
+            saveBtn.textContent = state.activeRecipeId ? '＋ 上書き保存' : '＋ 保存';
             saveBtn.classList.remove('bg-emerald-500', 'border-emerald-300');
             saveBtn.classList.add('bg-amber-500', 'border-amber-300');
           }, 1500);
@@ -2731,6 +2753,14 @@
     function loadRecipe(id) {
       const rec = state.savedRecipes.find(r => r.id === id);
       if (!rec) return;
+      if (state.activeRecipeId === id) {
+        state.activeRecipeId = null;
+        recalculateAndRender();
+        renderSummaryBar();
+        renderSavedRecipes();
+        closeRecipeModal();
+        return;
+      }
       state.targetFamily = rec.targetFamily;
       state.rank = rec.rank;
       state.plusValue = rec.plusValue;
@@ -2768,6 +2798,13 @@
       if (!state.activeRecipeId) return;
       const rec = state.savedRecipes.find(r => r.id === state.activeRecipeId);
       if (!rec) return;
+      rec.targetFamily = state.targetFamily;
+      rec.rank = state.rank;
+      rec.plusValue = state.plusValue;
+      rec.primaryStat = state.primaryStat;
+      rec.secondaryStat = state.secondaryStat;
+      rec.mode = state.mode;
+      rec.selectedCandidateIdx = state.selectedCandidateIdx;
       rec.checkedNodes = JSON.parse(JSON.stringify(state.checkedNodes));
       rec.nodeMemos = JSON.parse(JSON.stringify(state.nodeMemos));
       rec.goalSkills = [...state.goalSkills];
@@ -2779,8 +2816,10 @@
       const countEl = document.getElementById('recipe-modal-count');
       const headerCountEl = document.getElementById('header-recipe-count');
       const listEl = document.getElementById('saved-recipes-list');
+      const saveBtn = document.getElementById('recipe-save-btn');
       if (countEl) countEl.textContent = `${state.savedRecipes.length}件`;
       if (headerCountEl) headerCountEl.textContent = `${state.savedRecipes.length}件`;
+      if (saveBtn) saveBtn.textContent = state.activeRecipeId ? '✓ 上書き保存' : '＋ 保存';
       if (!listEl) return;
 
       if (state.savedRecipes.length === 0) {
