@@ -315,27 +315,19 @@
             <span class="text-xs font-extrabold text-slate-200">配合家系図</span>
             <span id="tree-progress-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">準備 0/6</span>
           </div>
-          <button id="clear-memos-btn" type="button" onclick="clearNodeChecks()"
-            class="text-[10px] font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-navy-800 border border-slate-700 active:scale-[0.96] transition-colors">
-            メモ・チェック初期化
-          </button>
-        </div>
-
-        <!-- 最終目標スキル（3枠） -->
-        <div class="rounded-xl bg-navy-900/90 border border-slate-700/70 p-2.5 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold text-amber-300">🎯 最終目標スキル（3枠）</span>
-            <span id="goal-skills-progress" class="text-[10px] font-bold text-slate-400">未設定</span>
-          </div>
-          <div id="goal-skills-inputs" class="grid grid-cols-3 gap-1.5">
-            <!-- JSで生成 -->
-          </div>
-          <div id="goal-skills-status" class="flex flex-wrap gap-1.5">
-            <!-- JSで生成 -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="clear-memos-btn" type="button" onclick="clearNodeChecks()"
+              class="text-[10px] font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-navy-800 border border-slate-700 active:scale-[0.96] transition-colors">
+              メモ・チェック初期化
+            </button>
+            <button id="quick-save-recipe-btn" type="button" onclick="saveCurrentRecipe(true)"
+              class="text-[10px] font-black text-slate-950 px-2.5 py-1 rounded-lg bg-amber-500 border border-amber-300 active:scale-[0.96] transition-colors">
+              ＋ 保存
+            </button>
           </div>
         </div>
 
-        <p class="text-[10px] text-slate-400">※両親・祖父母カードをタップして「モンスター名・スキル・準備OK」をメモできます</p>
+        <p class="text-[10px] text-slate-400">※誕生モンスター・両親・祖父母カードをタップしてモンスター名・スキル・準備OKをメモできます</p>
 
         <!-- 誕生モンスター -->
         <div id="tree-child" class="flex justify-center">
@@ -637,7 +629,7 @@
           <span id="modal-node-icon" class="text-xl leading-none">👑</span>
           <div class="min-w-0">
             <div id="modal-node-title" class="text-sm font-black text-white truncate">親1・？？？系</div>
-            <div class="text-[10px] text-slate-400">手持ちモンスターと所持スキルをメモ</div>
+            <div id="modal-node-subtitle" class="text-[10px] text-slate-400">手持ちモンスターと所持スキルをメモ</div>
           </div>
         </div>
         <button type="button" onclick="closeNodeMemoModal()"
@@ -661,7 +653,7 @@
       <!-- 所持スキル（最大3枠） -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-extrabold text-slate-300">所持スキル（最大3つ）</span>
+          <span id="modal-skill-label" class="text-[11px] font-extrabold text-slate-300">所持スキル（最大3つ）</span>
           <span class="text-[10px] text-slate-400">「選ぶ」または自由入力</span>
         </div>
 
@@ -1583,6 +1575,7 @@
     };
 
     const NODE_ROLE_LABELS = {
+      child: '誕生モンスター',
       p1: '親1',
       p2: '親2',
       gp0: '祖1',
@@ -2250,6 +2243,8 @@
     // 7. 最終目標スキル＆家系図カード描画
     // =========================================================================
     function renderGoalSkillsSection() {
+      // 最終目標スキルは誕生モンスターのモーダルで編集する
+      if (!document.getElementById('goal-skills-inputs')) return;
       const inputsEl = document.getElementById('goal-skills-inputs');
       if (inputsEl && inputsEl.children.length === 0) {
         inputsEl.className = 'space-y-1.5';
@@ -2331,15 +2326,24 @@
 
       // 誕生モンスター
       const childFam = FAMILY_MAP[state.targetFamily];
+      const childMemo = state.nodeMemos.child || { name: '', skills: [] };
+      const childSkills = (childMemo.skills || []).map(s => (s || '').trim()).filter(Boolean);
       document.getElementById('tree-child').innerHTML = `
-        <div class="w-full max-w-[260px] rounded-2xl border-2 border-amber-400/80 bg-gradient-to-b from-amber-500/20 to-navy-900 px-3.5 py-2.5 text-center shadow gold-glow">
+        <button type="button" onclick="openNodeMemoModal('child')"
+          class="w-full max-w-[260px] rounded-2xl border-2 border-amber-400/80 bg-gradient-to-b from-amber-500/20 to-navy-900 px-3.5 py-2.5 text-center shadow gold-glow active:scale-[0.98] transition-transform">
           <div class="text-[10px] font-extrabold text-amber-300">誕生モンスター</div>
           <div class="flex items-center justify-center gap-1.5 mt-0.5">
             <span class="text-lg leading-none">${childFam.icon}</span>
             <span class="text-sm font-black text-white">${childFam.name}</span>
             <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">${state.rank}+${state.plusValue}</span>
           </div>
-        </div>
+          ${childMemo.name ? `<div class="text-[10px] font-extrabold text-amber-200 bg-navy-950/70 rounded-lg px-2 py-0.5 mt-1 truncate">📝 ${escapeHtml(childMemo.name)}</div>` : ''}
+          ${childSkills.length > 0 ? `
+            <div class="flex flex-wrap gap-1 justify-center mt-1.5">
+              ${childSkills.map(sk => `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-[9px] font-bold text-emerald-200">${escapeHtml(sk)}</span>`).join('')}
+            </div>
+          ` : ''}
+        </button>
       `;
 
       const activeGoals = new Set(state.goalSkills.map(s => (s || '').trim()).filter(Boolean));
@@ -2494,6 +2498,7 @@
     function getNodeFamilyId(nodeKey) {
       const cand = state.candidates[state.selectedCandidateIdx] || state.candidates[0];
       if (!cand) return 'unknown';
+      if (nodeKey === 'child') return state.targetFamily;
       if (nodeKey === 'p1') return cand.p1;
       if (nodeKey === 'p2') return cand.p2;
       const idx = parseInt(nodeKey.replace('gp', ''), 10);
@@ -2504,19 +2509,29 @@
       state.editingNodeKey = nodeKey;
       const fam = FAMILY_MAP[getNodeFamilyId(nodeKey)];
       const memo = state.nodeMemos[nodeKey] || { name: '', skills: ['', '', ''] };
+      const isChild = nodeKey === 'child';
 
       document.getElementById('modal-node-icon').textContent = fam.icon;
       document.getElementById('modal-node-title').textContent = `${NODE_ROLE_LABELS[nodeKey]}・${fam.name}`;
+      document.getElementById('modal-node-subtitle').textContent = isChild
+        ? 'モンスター名と最終目標スキルをメモ'
+        : '手持ちモンスターと所持スキルをメモ';
       document.getElementById('modal-monster-name').value = memo.name || '';
       for (let i = 0; i < 3; i++) {
         document.getElementById(`modal-skill-${i}`).value = (memo.skills && memo.skills[i]) || '';
       }
 
-      // 最終目標スキルからのワンタップ追加ボタン
+      const checkBtn = document.getElementById('modal-node-check-btn');
+      checkBtn.classList.toggle('hidden', isChild);
+      document.getElementById('modal-skill-label').textContent = isChild
+        ? '最終目標スキル（最大3つ）'
+        : '所持スキル（最大3つ）';
+
+      // 親・祖父母では最終目標スキルからワンタップ追加
       const activeGoals = state.goalSkills.map(s => (s || '').trim()).filter(Boolean);
       const quickBox = document.getElementById('modal-goal-quick-add');
       const quickBtns = document.getElementById('modal-goal-quick-btns');
-      if (activeGoals.length > 0) {
+      if (!isChild && activeGoals.length > 0) {
         quickBox.classList.remove('hidden');
         quickBtns.innerHTML = activeGoals.map(g => `
           <button type="button" onclick="quickAddGoalSkill('${escapeHtml(g).replace(/'/g, "\\'")}')"
@@ -2529,7 +2544,7 @@
         quickBtns.innerHTML = '';
       }
 
-      updateModalCheckButton();
+      if (!isChild) updateModalCheckButton();
       document.getElementById('node-memo-modal').classList.remove('hidden');
     }
 
@@ -2568,6 +2583,11 @@
           document.getElementById('modal-skill-2').value,
         ],
       };
+      if (state.editingNodeKey === 'child') {
+        state.goalSkills = [0, 1, 2].map(i =>
+          (document.getElementById(`modal-skill-${i}`).value || '').trim()
+        );
+      }
       syncActiveRecipeProgress();
       renderGoalSkillsSection();
       renderTreeCardsOnly();
@@ -2584,13 +2604,22 @@
 
     function clearModalNodeMemo() {
       if (!state.editingNodeKey) return;
-      delete state.checkedNodes[state.editingNodeKey];
+      if (state.editingNodeKey !== 'child') {
+        delete state.checkedNodes[state.editingNodeKey];
+      }
       delete state.nodeMemos[state.editingNodeKey];
       document.getElementById('modal-monster-name').value = '';
       for (let i = 0; i < 3; i++) {
         document.getElementById(`modal-skill-${i}`).value = '';
       }
-      updateModalCheckButton();
+      if (state.editingNodeKey === 'child') {
+        state.goalSkills = ['', '', ''];
+      }
+      if (state.editingNodeKey === 'child') {
+        document.getElementById('modal-node-check-btn').classList.add('hidden');
+      } else {
+        updateModalCheckButton();
+      }
       syncActiveRecipeProgress();
       renderGoalSkillsSection();
       renderTreeCardsOnly();
@@ -2653,10 +2682,14 @@
       document.getElementById('recipe-modal').classList.add('hidden');
     }
 
-    function saveCurrentRecipe() {
+    function saveCurrentRecipe(useDefaultName = false) {
       const input = document.getElementById('recipe-name-input');
       const fam = FAMILY_MAP[state.targetFamily];
-      const name = (input.value || '').trim() || `${fam.short} (${STAT_MAP[state.primaryStat].short})`;
+      const defaultName = `${fam.short} (${STAT_MAP[state.primaryStat].short})`;
+      const childMemoName = (state.nodeMemos.child && state.nodeMemos.child.name || '').trim();
+      const name = useDefaultName
+        ? (childMemoName || defaultName)
+        : ((input.value || '').trim() || childMemoName || defaultName);
 
       const recipe = {
         id: 'rec_' + Date.now(),
@@ -2679,6 +2712,20 @@
       if (input) input.value = '';
       renderSavedRecipes();
       renderSummaryBar();
+
+      if (useDefaultName) {
+        const saveBtn = document.getElementById('quick-save-recipe-btn');
+        if (saveBtn) {
+          saveBtn.textContent = '✓ 保存';
+          saveBtn.classList.add('bg-emerald-500', 'border-emerald-300');
+          saveBtn.classList.remove('bg-amber-500', 'border-amber-300');
+          setTimeout(() => {
+            saveBtn.textContent = '＋ 保存';
+            saveBtn.classList.remove('bg-emerald-500', 'border-emerald-300');
+            saveBtn.classList.add('bg-amber-500', 'border-amber-300');
+          }, 1500);
+        }
+      }
     }
 
     function loadRecipe(id) {
@@ -2694,6 +2741,12 @@
       state.checkedNodes = JSON.parse(JSON.stringify(rec.checkedNodes || {}));
       state.nodeMemos = JSON.parse(JSON.stringify(rec.nodeMemos || {}));
       state.goalSkills = Array.isArray(rec.goalSkills) ? [...rec.goalSkills, '', '', ''].slice(0, 3) : ['', '', ''];
+      if (!state.nodeMemos.child && state.goalSkills.some(skill => skill)) {
+        state.nodeMemos.child = { name: '', skills: [...state.goalSkills] };
+      } else if (state.nodeMemos.child) {
+        const childSkills = (state.nodeMemos.child.skills || []).map(skill => (skill || '').trim());
+        state.goalSkills = [...childSkills, '', '', ''].slice(0, 3);
+      }
       state.activeRecipeId = rec.id;
       recalculateAndRender();
       closeRecipeModal();
