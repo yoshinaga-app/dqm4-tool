@@ -146,16 +146,16 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-  </style>
 
-  <style>
-    .portal-home-bar{background:#0b0e1d;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.14)}
-    .portal-home-btn{display:inline-block;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font-size:12px;font-weight:700;line-height:1;letter-spacing:.02em;text-decoration:none;border:1px solid rgba(255,255,255,.35);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif}
-    .portal-home-btn:active{background:rgba(255,255,255,.22)}
+    /* iOS: フォーカス時の自動ズーム防止（モーダル内テキスト入力は16px以上にする） */
+    #recipe-modal input[type="text"],
+    #node-memo-modal input[type="text"],
+    #skill-picker-modal input[type="text"] {
+      font-size: 16px;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
-<div class="portal-home-bar"><a class="portal-home-btn" href="index.html">&#8592; ホームに戻る</a></div>
 
 
   <!-- ==================== 上部スティッキー・サマリーバー ==================== -->
@@ -175,19 +175,22 @@
             <div id="sum-mode-label" class="text-[10px] text-slate-400 truncate mt-0.5">作り直し配合・タップで結果へ</div>
           </div>
         </div>
-
-        <!-- 右：獲得ポイント＆上昇率 -->
-        <div id="sum-stats-box" class="flex items-center gap-1 shrink-0">
-          <!-- JSで生成 -->
-        </div>
       </button>
+
+      <!-- ポータルへ戻るボタン -->
+      <a href="index.html"
+        aria-label="ホームに戻る"
+        class="shrink-0 min-w-[64px] px-3 py-1.5 rounded-xl bg-navy-800/90 border border-slate-700/80 flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition-all no-underline">
+        <span class="text-xl leading-none">🏠</span>
+        <span class="text-[10px] font-black text-slate-200 leading-none">ホーム</span>
+      </a>
 
       <!-- 右端：マイレシピ一覧を開くボタン -->
       <button id="header-recipe-btn" type="button" onclick="openRecipeModal()"
         aria-label="マイレシピを開く"
-        class="shrink-0 min-w-[50px] px-2.5 py-1.5 rounded-xl bg-navy-800/90 border border-slate-700/80 flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition-all">
-        <span class="text-base leading-none">📁</span>
-        <span id="header-recipe-count" class="text-[10px] font-black text-amber-300 leading-none">0件</span>
+        class="shrink-0 min-w-[76px] px-3.5 py-1.5 rounded-xl bg-navy-800/90 border border-slate-700/80 flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition-all">
+        <span class="text-xl leading-none">📁</span>
+        <span id="header-recipe-count" class="text-[11px] font-black text-amber-300 leading-none">0件</span>
       </button>
     </div>
   </header>
@@ -314,6 +317,16 @@
       <!-- 条件による上限注釈（必要時のみ表示） -->
       <div id="result-notice" class="hidden rounded-2xl px-3.5 py-2.5 bg-amber-500/10 border border-amber-400/40 text-xs text-amber-200 space-y-2">
         <!-- JSで生成 -->
+      </div>
+
+      <!-- 最終目標スキル確保状況 -->
+      <div class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-extrabold text-amber-400 tracking-wider">最終目標スキル</h3>
+          <span id="goal-skills-progress" class="text-[10px] font-bold text-slate-400">未設定</span>
+        </div>
+        <div id="goal-skills-inputs"></div>
+        <div id="goal-skills-status" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <!-- 3段家系図カード -->
@@ -895,6 +908,8 @@
     ];
 
     const STORAGE_KEY_RECIPES = 'dqm4_saved_recipes_v1';
+    const STORAGE_KEY_RECIPES_BACKUP = 'dqm4_saved_recipes_v1_backup';
+    const STORAGE_KEY_WIP = 'dqm4_work_in_progress_v1';
 
     const SKILLS_DATA = [
       // === オンライン共闘限定・最上位特別スキル（4種） ===
@@ -1809,15 +1824,18 @@
         return a.totalPoints > b.totalPoints;
       };
 
+      // バランス重視：基礎値ベースで「実数の伸びの合計」が最大になる組み合わせを選ぶ
+      // 実数の伸び = 基礎値 × (ポイント × プラス値 / 5000) を6能力ぶん合計する
+      const totalActualGain = (res) => STATS.reduce((acc, st) => {
+        const base = state.baseInputs[st.id] || 0;
+        return acc + base * (res.points[st.id] * state.plusValue / 5000);
+      }, 0);
+
       const isBetterBalanced = (a, b) => {
-        if (!sec) return false;
         if (!b) return true;
-        const sumA = a.points[pri] + a.points[sec];
-        const sumB = b.points[pri] + b.points[sec];
-        if (sumA !== sumB) return sumA > sumB;
-        const minA = Math.min(a.points[pri], a.points[sec]);
-        const minB = Math.min(b.points[pri], b.points[sec]);
-        if (minA !== minB) return minA > minB;
+        const gainA = totalActualGain(a);
+        const gainB = totalActualGain(b);
+        if (gainA !== gainB) return gainA > gainB;
         if (a.points[pri] !== b.points[pri]) return a.points[pri] > b.points[pri];
         if (a.isDiverse !== b.isDiverse) return a.isDiverse;
         return a.totalPoints > b.totalPoints;
@@ -1849,7 +1867,7 @@
                   const res = evaluateLineage(p1, p2, ordered[0], ordered[1], ordered[2], ordered[3]);
 
                   if (isBetterPrimary(res, bestPrimary)) bestPrimary = res;
-                  if (sec && isBetterBalanced(res, bestBalanced)) bestBalanced = res;
+                  if (isBetterBalanced(res, bestBalanced)) bestBalanced = res;
                   if (isBetterDiverse(res, bestDiverse)) bestDiverse = res;
                 }
               }
@@ -1870,8 +1888,9 @@
         seen.add(sameKey(bestPrimary));
       }
 
-      if (sec && bestBalanced && !seen.has(sameKey(bestBalanced))) {
-        const label = `バランス重視 (${STAT_MAP[pri].short}+${bestBalanced.points[pri]} / ${STAT_MAP[sec].short}+${bestBalanced.points[sec]})`;
+      if (bestBalanced && !seen.has(sameKey(bestBalanced))) {
+        const gain = Math.round(totalActualGain(bestBalanced));
+        const label = `バランス重視（基礎値ベース）(実数合計 +${gain})`;
         candidates.push({ ...bestBalanced, tag: 'balanced', label });
         seen.add(sameKey(bestBalanced));
       }
@@ -1945,7 +1964,7 @@
         headerCountEl.textContent = `${state.savedRecipes.length}件`;
       }
       if (headerBtnEl) {
-        headerBtnEl.className = `shrink-0 min-w-[50px] px-2.5 py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition-all ${
+        headerBtnEl.className = `shrink-0 min-w-[76px] px-3.5 py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition-all ${
           activeRec
             ? 'bg-amber-500/15 border-amber-400/70'
             : 'bg-navy-800/90 border-slate-700/80'
@@ -1961,30 +1980,7 @@
         quickSaveBtn.classList.toggle('border-emerald-300', false);
       }
 
-      const pri = state.primaryStat;
-      const priPt = cand.points[pri];
-      const priPct = calcBoostPercent(priPt, state.plusValue).toFixed(1);
-
-      let statsHtml = `
-        <div class="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-400/50 text-right">
-          <div class="text-[9px] font-bold text-amber-300 leading-none">${STAT_MAP[pri].label}</div>
-          <div class="text-[11px] font-black text-white leading-tight mt-0.5">+${priPt}pt <span class="text-amber-300">(${priPct}%)</span></div>
-        </div>
-      `;
-
-      if (state.secondaryStat && state.secondaryStat !== pri) {
-        const sec = state.secondaryStat;
-        const secPt = cand.points[sec];
-        const secPct = calcBoostPercent(secPt, state.plusValue).toFixed(1);
-        statsHtml += `
-          <div class="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-right">
-            <div class="text-[9px] font-bold text-emerald-300 leading-none">${STAT_MAP[sec].label}</div>
-            <div class="text-[11px] font-black text-white leading-tight mt-0.5">+${secPt}pt <span class="text-emerald-300">(${secPct}%)</span></div>
-          </div>
-        `;
-      }
-
-      document.getElementById('sum-stats-box').innerHTML = statsHtml;
+      // ※ヘッダー内の系統ボーナス表示（sum-stats-box）は廃止済み
     }
 
     // =========================================================================
@@ -2504,8 +2500,10 @@
     function updateBaseInput(statId, val) {
       const num = Math.max(0, Math.min(9999, parseInt(val, 10) || 0));
       state.baseInputs[statId] = num;
-      const cand = state.candidates[state.selectedCandidateIdx] || state.candidates[0];
-      renderBaseStatSimulator(cand);
+      // 基礎値はバランス重視（基礎値ベース）候補の算出にも使うため再計算する
+      runOptimization();
+      renderResults();
+      renderSummaryBar();
     }
 
     // =========================================================================
@@ -2642,6 +2640,7 @@
     }
 
     function clearNodeChecks() {
+      if (!confirm('家系図のメモ・チェックと目標スキルをすべて初期化しますか？')) return;
       state.checkedNodes = {};
       state.nodeMemos = {};
       state.goalSkills = ['', '', ''];
@@ -2671,24 +2670,82 @@
     // 9. マイレシピ保存（localStorage）
     // =========================================================================
     function loadRecipesFromStorage() {
+      let raw = null;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_RECIPES);
+        raw = localStorage.getItem(STORAGE_KEY_RECIPES);
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
           state.savedRecipes = parsed;
+          return;
         }
+        throw new Error('invalid recipes data');
       } catch (e) {
         state.savedRecipes = [];
+        if (raw) {
+          // 読み込めなかった元の文字列は別キーに退避してから初期化する
+          try { localStorage.setItem(STORAGE_KEY_RECIPES_BACKUP, raw); } catch (e2) { /* 退避も不可なら諦める */ }
+          alert('保存済みレシピを読み込めませんでした。元のデータは退避しましたが、レシピ一覧は空で開始します。');
+        }
       }
     }
 
+    let saveErrorNotified = false;
     function persistRecipesToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY_RECIPES, JSON.stringify(state.savedRecipes));
       } catch (e) {
-        // プライベートブラウジング等の保存不可環境は無視
+        // 保存できない環境では、一度だけユーザーに知らせる
+        if (!saveErrorNotified) {
+          saveErrorNotified = true;
+          alert('保存できませんでした。ブラウザのプライベートモード等では保存できない場合があります。');
+        }
       }
+    }
+
+    // 編集中の下書き（未保存の作業内容）を自動保存し、次回起動時に復元する
+    function persistWorkInProgress() {
+      try {
+        const wip = {
+          targetFamily: state.targetFamily,
+          rank: state.rank,
+          plusValue: state.plusValue,
+          primaryStat: state.primaryStat,
+          secondaryStat: state.secondaryStat,
+          mode: state.mode,
+          selectedCandidateIdx: state.selectedCandidateIdx,
+          baseInputs: { ...state.baseInputs },
+          checkedNodes: JSON.parse(JSON.stringify(state.checkedNodes)),
+          nodeMemos: JSON.parse(JSON.stringify(state.nodeMemos)),
+          goalSkills: [...state.goalSkills],
+        };
+        localStorage.setItem(STORAGE_KEY_WIP, JSON.stringify(wip));
+      } catch (e) { /* 保存不可環境では無視 */ }
+    }
+
+    function restoreWorkInProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_WIP);
+        if (!raw) return;
+        const wip = JSON.parse(raw);
+        if (!wip || typeof wip !== 'object') return;
+        if (wip.targetFamily && FAMILY_MAP[wip.targetFamily]) state.targetFamily = wip.targetFamily;
+        if (wip.rank) state.rank = wip.rank;
+        if (typeof wip.plusValue === 'number') state.plusValue = wip.plusValue;
+        if (wip.primaryStat && STAT_MAP[wip.primaryStat]) state.primaryStat = wip.primaryStat;
+        state.secondaryStat = (wip.secondaryStat && STAT_MAP[wip.secondaryStat]) ? wip.secondaryStat : null;
+        if (wip.mode === 'remake' || wip.mode === 'free') state.mode = wip.mode;
+        if (typeof wip.selectedCandidateIdx === 'number') state.selectedCandidateIdx = wip.selectedCandidateIdx;
+        if (wip.baseInputs && typeof wip.baseInputs === 'object') {
+          STATS.forEach(st => {
+            const v = parseInt(wip.baseInputs[st.id], 10);
+            if (!Number.isNaN(v)) state.baseInputs[st.id] = Math.max(0, Math.min(9999, v));
+          });
+        }
+        state.checkedNodes = (wip.checkedNodes && typeof wip.checkedNodes === 'object') ? wip.checkedNodes : {};
+        state.nodeMemos = (wip.nodeMemos && typeof wip.nodeMemos === 'object') ? wip.nodeMemos : {};
+        state.goalSkills = Array.isArray(wip.goalSkills) ? [...wip.goalSkills, '', '', ''].slice(0, 3) : ['', '', ''];
+      } catch (e) { /* 壊れた下書きは無視 */ }
     }
 
     function openRecipeModal() {
@@ -2720,6 +2777,7 @@
         checkedNodes: JSON.parse(JSON.stringify(state.checkedNodes)),
         nodeMemos: JSON.parse(JSON.stringify(state.nodeMemos)),
         goalSkills: [...state.goalSkills],
+        baseInputs: { ...state.baseInputs },
       };
 
       const activeRecipe = state.activeRecipeId
@@ -2733,6 +2791,7 @@
         const recipe = {
           id: 'rec_' + Date.now(),
           name,
+          status: deriveRecipeStatus(snapshot.checkedNodes),
           ...snapshot,
         };
         state.savedRecipes.unshift(recipe);
@@ -2778,6 +2837,12 @@
       state.selectedCandidateIdx = rec.selectedCandidateIdx || 0;
       state.checkedNodes = JSON.parse(JSON.stringify(rec.checkedNodes || {}));
       state.nodeMemos = JSON.parse(JSON.stringify(rec.nodeMemos || {}));
+      if (rec.baseInputs && typeof rec.baseInputs === 'object') {
+        STATS.forEach(st => {
+          const v = parseInt(rec.baseInputs[st.id], 10);
+          if (!Number.isNaN(v)) state.baseInputs[st.id] = Math.max(0, Math.min(9999, v));
+        });
+      }
       state.goalSkills = Array.isArray(rec.goalSkills) ? [...rec.goalSkills, '', '', ''].slice(0, 3) : ['', '', ''];
       if (!state.nodeMemos.child && state.goalSkills.some(skill => skill)) {
         state.nodeMemos.child = { name: '', skills: [...state.goalSkills] };
@@ -2795,6 +2860,8 @@
 
     function deleteRecipe(id, event) {
       if (event) event.stopPropagation();
+      const target = state.savedRecipes.find(r => r.id === id);
+      if (!confirm(`「${target ? target.name : 'このレシピ'}」を削除しますか？`)) return;
       state.savedRecipes = state.savedRecipes.filter(r => r.id !== id);
       if (state.activeRecipeId === id) state.activeRecipeId = null;
       persistRecipesToStorage();
@@ -2803,6 +2870,7 @@
     }
 
     function syncActiveRecipeProgress() {
+      persistWorkInProgress();
       if (!state.activeRecipeId) return;
       const rec = state.savedRecipes.find(r => r.id === state.activeRecipeId);
       if (!rec) return;
@@ -2816,6 +2884,37 @@
       rec.checkedNodes = JSON.parse(JSON.stringify(state.checkedNodes));
       rec.nodeMemos = JSON.parse(JSON.stringify(state.nodeMemos));
       rec.goalSkills = [...state.goalSkills];
+      rec.baseInputs = { ...state.baseInputs };
+      persistRecipesToStorage();
+      renderSavedRecipes();
+    }
+
+    // レシピの状態（作りたい／作成中／完成）
+    const RECIPE_STATUS_META = {
+      want: { label: '作りたい', cls: 'bg-sky-500/20 border-sky-400/60 text-sky-300' },
+      doing: { label: '作成中', cls: 'bg-amber-500/20 border-amber-400/60 text-amber-300' },
+      done: { label: '完成', cls: 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300' },
+    };
+
+    function deriveRecipeStatus(checkedNodes) {
+      const nodeKeys = ['p1', 'p2', 'gp0', 'gp1', 'gp2', 'gp3'];
+      const done = nodeKeys.filter(k => checkedNodes && checkedNodes[k]).length;
+      if (done >= 6) return 'done';
+      if (done > 0) return 'doing';
+      return 'want';
+    }
+
+    function getRecipeStatus(rec) {
+      if (rec && (rec.status === 'want' || rec.status === 'doing' || rec.status === 'done')) return rec.status;
+      return deriveRecipeStatus(rec ? rec.checkedNodes : {});
+    }
+
+    function cycleRecipeStatus(id, event) {
+      if (event) event.stopPropagation();
+      const rec = state.savedRecipes.find(r => r.id === id);
+      if (!rec) return;
+      const order = ['want', 'doing', 'done'];
+      rec.status = order[(order.indexOf(getRecipeStatus(rec)) + 1) % order.length];
       persistRecipesToStorage();
       renderSavedRecipes();
     }
@@ -2847,6 +2946,7 @@
         const done = nodeKeys.filter(k => rec.checkedNodes && rec.checkedNodes[k]).length;
         const goals = Array.isArray(rec.goalSkills) ? rec.goalSkills.map(s => (s || '').trim()).filter(Boolean) : [];
         const secLabel = rec.secondaryStat && STAT_MAP[rec.secondaryStat] ? ` / ${STAT_MAP[rec.secondaryStat].short}` : '';
+        const statusMeta = RECIPE_STATUS_META[getRecipeStatus(rec)];
 
         return `
           <div onclick="loadRecipe('${rec.id}')"
@@ -2869,6 +2969,9 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="cycleRecipeStatus('${rec.id}', event)"
+                  aria-label="状態を変更（タップで切り替え）"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-black border ${statusMeta.cls}">${statusMeta.label}</button>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black border ${
                   done === 6
                     ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
@@ -3188,13 +3291,17 @@
       renderSummaryBar();
       renderSettings();
       renderResults();
+      persistWorkInProgress();
     }
 
     function initApp() {
       loadRecipesFromStorage();
+      if (!state.activeRecipeId) restoreWorkInProgress();
       recalculateAndRender();
       renderGuardChecker();
       renderSkills();
+      // 保存済みレシピがあれば、まず一覧を表示する
+      if (state.savedRecipes.length > 0) openRecipeModal();
     }
 
     if (document.readyState === 'loading') {
