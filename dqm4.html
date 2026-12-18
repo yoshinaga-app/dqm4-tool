@@ -1,0 +1,3206 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DQM4配合" />
+  <!-- Android（Chrome）向け 全画面Webアプリ設定 -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="DQM4配合" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Crect x='10' y='10' width='172' height='172' rx='32' fill='none' stroke='%23f59e0b' stroke-width='8'/%3E%3Ctext x='96' y='108' text-anchor='middle' font-size='64' font-family='sans-serif' font-weight='900' fill='%23fbbf24'%3EDQ%3C/text%3E%3Ctext x='96' y='150' text-anchor='middle' font-size='34' font-family='sans-serif' font-weight='800' fill='%23f8fafc'%3EM4%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Crect x='10' y='10' width='172' height='172' rx='32' fill='none' stroke='%23f59e0b' stroke-width='8'/%3E%3Ctext x='96' y='108' text-anchor='middle' font-size='64' font-family='sans-serif' font-weight='900' fill='%23fbbf24'%3EDQ%3C/text%3E%3Ctext x='96' y='150' text-anchor='middle' font-size='34' font-family='sans-serif' font-weight='800' fill='%23f8fafc'%3EM4%3C/text%3E%3C/svg%3E" />
+  <link id="pwa-manifest" rel="manifest" />
+  <script>
+    // 単一HTML構成のままAndroid Chromeで全画面(standalone)起動させるための動的マニフェスト生成
+    (function () {
+      try {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f172a'/%3E%3Crect x='24' y='24' width='464' height='464' rx='88' fill='none' stroke='%23f59e0b' stroke-width='20'/%3E%3Ctext x='256' y='286' text-anchor='middle' font-size='170' font-family='sans-serif' font-weight='900' fill='%23fbbf24'%3EDQ%3C/text%3E%3Ctext x='256' y='400' text-anchor='middle' font-size='92' font-family='sans-serif' font-weight='800' fill='%23f8fafc'%3EM4%3C/text%3E%3C/svg%3E";
+        const manifest = {
+          name: 'DQM4 系統ボーナス最適化',
+          short_name: 'DQM4配合',
+          start_url: window.location.href,
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [
+            { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+      } catch (e) {
+        // マニフェスト生成失敗時は通常表示にフォールバック
+      }
+    })();
+  </script>
+  <title>DQM4 系統ボーナス最適化</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#080e1a',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
+      min-height: 100dvh;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+
+    /* セーフエリア対応 */
+    .safe-top {
+      padding-top: env(safe-area-inset-top);
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* ゴールドの微光 */
+    .gold-glow {
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
+    }
+
+    /* カスタムレンジスライダー（指で操作しやすい大きめサイズ） */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      height: 36px;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 1px solid #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      border: 2px solid #0f172a;
+      margin-top: -10px;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+    }
+
+    /* 3段家系図の接続線（上から下へ：子 → 両親 → 祖父母） */
+    .tree-branch-up {
+      border-left: 2px solid #475569;
+      border-right: 2px solid #475569;
+      border-top: 2px solid #475569;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+    .tree-branch-up-gold {
+      border-left: 2px solid rgba(245, 158, 11, 0.7);
+      border-right: 2px solid rgba(245, 158, 11, 0.7);
+      border-top: 2px solid rgba(245, 158, 11, 0.7);
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+
+    /* スクロールバー非表示（横スクロールピル用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+
+  <style>
+    .portal-home-btn{position:fixed;top:10px;left:10px;z-index:99999;display:inline-block;padding:7px 14px;border-radius:999px;background:rgba(8,10,24,.72);color:#fff;font-size:12px;font-weight:700;line-height:1;letter-spacing:.02em;text-decoration:none;border:1px solid rgba(255,255,255,.4);box-shadow:0 2px 10px rgba(0,0,0,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif}
+    .portal-home-btn:active{background:rgba(8,10,24,.92)}
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+<a class="portal-home-btn" href="index.html">&#8592; ホームに戻る</a>
+
+
+  <!-- ==================== 上部スティッキー・サマリーバー ==================== -->
+  <header class="sticky top-0 z-40 safe-top bg-navy-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-stretch gap-2">
+      <button onclick="handleSummaryTap()" type="button"
+        class="flex-1 min-w-0 text-left flex items-center justify-between gap-2 rounded-xl bg-navy-800/90 border border-slate-700/80 px-2.5 py-2 active:scale-[0.99] transition-transform">
+        <!-- 左：選択中の目標 -->
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="sum-fam-icon" class="text-xl leading-none shrink-0">👑</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="sum-fam-name" class="text-xs font-extrabold text-white truncate">？？？系</span>
+              <span id="sum-rank" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 shrink-0">X</span>
+              <span id="sum-plus" class="text-[11px] font-bold text-amber-300 shrink-0">+100</span>
+            </div>
+            <div id="sum-mode-label" class="text-[10px] text-slate-400 truncate mt-0.5">作り直し配合・タップで結果へ</div>
+          </div>
+        </div>
+
+        <!-- 右：獲得ポイント＆上昇率 -->
+        <div id="sum-stats-box" class="flex items-center gap-1 shrink-0">
+          <!-- JSで生成 -->
+        </div>
+      </button>
+
+      <!-- 右端：マイレシピ一覧を開くボタン -->
+      <button id="header-recipe-btn" type="button" onclick="openRecipeModal()"
+        aria-label="マイレシピを開く"
+        class="shrink-0 min-w-[50px] px-2.5 py-1.5 rounded-xl bg-navy-800/90 border border-slate-700/80 flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition-all">
+        <span class="text-base leading-none">📁</span>
+        <span id="header-recipe-count" class="text-[10px] font-black text-amber-300 leading-none">0件</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== メインコンテナ ==================== -->
+  <main class="max-w-2xl mx-auto px-3 pt-3 pb-6">
+
+    <!-- ================================================================ -->
+    <!-- ビュー1：配合設定タブ                                             -->
+    <!-- ================================================================ -->
+    <section id="view-setup" class="space-y-4">
+
+      <!-- 1. 作りたいモンスターの系統 -->
+      <div class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold text-amber-400 tracking-wider">1. 作りたいモンスターの系統</h2>
+          <button type="button" onclick="resetSettings()"
+            class="px-2.5 py-1 rounded-lg bg-navy-900 border border-slate-700 text-[10px] font-bold text-slate-300 hover:text-white active:scale-[0.96]">
+            リセット
+          </button>
+        </div>
+        <div id="family-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <!-- JSで生成 -->
+        </div>
+      </div>
+
+      <!-- 2. ランク＆プラス値 -->
+      <div class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold text-amber-400 tracking-wider">2. ランク＆プラス値</h2>
+          <span id="rank-limit-label" class="text-[11px] font-bold text-emerald-400">上限 +100（最大 +20.0%）</span>
+        </div>
+
+        <div id="rank-grid" class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">
+          <!-- JSで生成 -->
+        </div>
+
+        <div class="bg-navy-900/80 border border-slate-700/60 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-300">プラス値</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="adjustPlus(-1)"
+                class="w-10 h-10 rounded-xl bg-navy-800 border border-slate-700 text-base font-black text-white active:scale-[0.94]">−</button>
+              <span id="plus-value-display" class="min-w-[60px] text-center text-sm font-black text-amber-300 bg-navy-950 border border-slate-700 rounded-xl py-2 px-2">+100</span>
+              <button type="button" onclick="adjustPlus(1)"
+                class="w-10 h-10 rounded-xl bg-navy-800 border border-slate-700 text-base font-black text-white active:scale-[0.94]">＋</button>
+              <button type="button" onclick="setPlusMax()"
+                class="h-10 px-3 rounded-xl bg-amber-500/20 border border-amber-400/60 text-xs font-black text-amber-300 active:scale-[0.95]">MAX</button>
+            </div>
+          </div>
+          <input id="plus-slider" type="range" min="0" max="100" value="100" oninput="onPlusSlider(this.value)" class="w-full" />
+        </div>
+      </div>
+
+      <!-- 3. 上げたいステータス（第1優先＆第2優先） -->
+      <div class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-3.5">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold text-amber-400 tracking-wider">3. 一番上げたいステータス（第1優先）</h2>
+            <span class="text-[10px] font-bold text-amber-300">必須</span>
+          </div>
+          <div id="primary-stat-grid" class="grid grid-cols-3 gap-2">
+            <!-- JSで生成 -->
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-700/60 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-emerald-400 tracking-wider">第2優先ステータス（任意）</h3>
+            <span class="text-[10px] font-bold text-slate-400">バランス案も表示</span>
+          </div>
+          <div id="secondary-stat-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+            <!-- JSで生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 配合モード -->
+      <div class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-2.5">
+        <h2 class="text-xs font-extrabold text-amber-400 tracking-wider">4. 配合モード</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="mode-remake-btn" type="button" onclick="setMode('remake')"
+            class="min-h-[54px] rounded-xl border p-2.5 text-left transition-all active:scale-[0.98]">
+            <div class="text-xs font-black">作り直し配合</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">親1を目標系統で固定</div>
+          </button>
+          <button id="mode-free-btn" type="button" onclick="setMode('free')"
+            class="min-h-[54px] rounded-xl border p-2.5 text-left transition-all active:scale-[0.98]">
+            <div class="text-xs font-black">自由配合</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">特殊配合など両親自由</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 結果へ進むボタン -->
+      <button type="button" onclick="switchTab('result')"
+        class="w-full h-12 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-sm shadow-lg gold-glow active:scale-[0.98] transition-transform flex items-center justify-center gap-2">
+        <span>最適な家系図・結果を見る</span>
+        <span>→</span>
+      </button>
+
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- ビュー2：家系図・結果タブ                                         -->
+    <!-- ================================================================ -->
+    <section id="view-result" class="hidden space-y-4">
+
+      <!-- 候補切り替えピル -->
+      <div id="candidate-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- JSで生成 -->
+      </div>
+
+      <!-- 異系統ボーナスバナー -->
+      <div id="diverse-banner" class="rounded-2xl px-3.5 py-2.5 border flex items-center justify-between gap-2">
+        <!-- JSで生成 -->
+      </div>
+
+      <!-- 第1優先ステータス獲得ポイント内訳 -->
+      <div id="point-breakdown-box" class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3 shadow-md space-y-2">
+        <!-- JSで生成 -->
+      </div>
+
+      <!-- 条件による上限注釈（必要時のみ表示） -->
+      <div id="result-notice" class="hidden rounded-2xl px-3.5 py-2.5 bg-amber-500/10 border border-amber-400/40 text-xs text-amber-200 space-y-2">
+        <!-- JSで生成 -->
+      </div>
+
+      <!-- 3段家系図カード -->
+      <div class="bg-navy-950/80 border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-lg space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold text-slate-200">配合家系図</span>
+            <span id="tree-progress-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">準備 0/6</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="clear-memos-btn" type="button" onclick="clearNodeChecks()"
+              class="text-[10px] font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-navy-800 border border-slate-700 active:scale-[0.96] transition-colors">
+              メモ・チェック初期化
+            </button>
+            <button id="quick-save-recipe-btn" type="button" onclick="saveCurrentRecipe(true)"
+              class="text-[10px] font-black text-slate-950 px-2.5 py-1 rounded-lg bg-amber-500 border border-amber-300 active:scale-[0.96] transition-colors">
+              ＋ 保存
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[10px] text-slate-400">※誕生モンスター・両親・祖父母カードをタップしてモンスター名・スキル・準備OKをメモできます</p>
+
+        <!-- 誕生モンスター -->
+        <div id="tree-child" class="flex justify-center">
+          <!-- JSで生成 -->
+        </div>
+
+        <!-- 子→両親の接続線 -->
+        <div class="flex flex-col items-center">
+          <div class="w-0.5 h-3 bg-amber-500/70"></div>
+          <div class="w-1/2 h-3 tree-branch-up-gold"></div>
+          <div class="text-[10px] font-bold text-slate-400 -mt-1.5 bg-navy-950 px-2">両親世代（各 +2pt）</div>
+        </div>
+
+        <!-- 両親2列 -->
+        <div id="tree-parents" class="grid grid-cols-2 gap-2.5">
+          <!-- JSで生成 -->
+        </div>
+
+        <!-- 両親→祖父母の接続線 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="flex flex-col items-center">
+            <div class="w-0.5 h-2.5 bg-slate-600"></div>
+            <div class="w-1/2 h-2.5 tree-branch-up"></div>
+          </div>
+          <div class="flex flex-col items-center">
+            <div class="w-0.5 h-2.5 bg-slate-600"></div>
+            <div class="w-1/2 h-2.5 tree-branch-up"></div>
+          </div>
+        </div>
+        <div class="text-center text-[10px] font-bold text-slate-400 -mt-2">祖父母世代（各 +1pt）</div>
+
+        <!-- 祖父母4列 -->
+        <div id="tree-grandparents" class="grid grid-cols-4 gap-1.5 sm:gap-2">
+          <!-- JSで生成 -->
+        </div>
+      </div>
+
+      <!-- 全6ステータス上昇率一覧 -->
+      <div class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-amber-400 tracking-wider">全6ステータス上昇率</h3>
+          <span id="total-pt-badge" class="text-[11px] font-bold text-slate-300">合計 0pt</span>
+        </div>
+        <div id="stats-result-list" class="space-y-2">
+          <!-- JSで生成 -->
+        </div>
+      </div>
+
+      <!-- 基礎上限値シミュレーター -->
+      <div class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-amber-400 tracking-wider">基礎上限値シミュレーター</h3>
+          <span class="text-[10px] text-slate-400">基礎値 × (1 + 上昇率)</span>
+        </div>
+        <div id="base-stat-sim-container" class="space-y-2.5">
+          <!-- JSで生成 -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- ビュー3：耐性カバータブ（ガードSP 耐性カバー早見チェッカー）      -->
+    <!-- ================================================================ -->
+    <section id="view-ref" class="hidden space-y-4">
+
+      <div class="bg-gradient-to-br from-navy-800/95 via-emerald-950/25 to-navy-800/95 border border-emerald-500/40 rounded-2xl p-3.5 shadow-md space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black shrink-0">🛡️ チェッカー</span>
+            <h2 class="text-xs font-extrabold text-emerald-300 truncate">ガードSP 耐性カバー早見表</h2>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="guard-checker-count" class="text-[10px] font-bold text-slate-300">0個選択</span>
+            <button type="button" onclick="clearGuardChecker()"
+              class="px-2.5 py-1 rounded-lg bg-navy-900 border border-slate-700 text-[10px] font-bold text-slate-300 hover:text-white active:scale-[0.96]">
+              クリア
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[10px] text-slate-300 leading-relaxed">
+          ガードSPを1〜複数個選ぶと、カバーできる耐性（+25 / 重複+50）と抜けている耐性を一覧表示します。
+        </p>
+
+        <!-- ガードSP選択チップ（全9種） -->
+        <div id="guard-checker-chips" class="grid grid-cols-3 gap-1.5">
+          <!-- JSで生成 -->
+        </div>
+
+        <!-- 耐性カバー結果マトリクス -->
+        <div id="guard-checker-result" class="space-y-2.5">
+          <!-- JSで生成 -->
+        </div>
+      </div>
+
+      <!-- 選択中ガードSPのレシピ・入手方法まとめ -->
+      <div id="guard-selected-recipes" class="hidden bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-2">
+        <!-- JSで生成 -->
+      </div>
+
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- ビュー4：スキルタブ（組み合わせ＆内容・共闘限定表示）             -->
+    <!-- ================================================================ -->
+    <section id="view-skills" class="hidden space-y-4">
+
+      <!-- 1. 検索＆カテゴリフィルタ -->
+      <div class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold text-amber-400 tracking-wider">スキル組み合わせ・内容検索</h2>
+          <span id="skill-count-badge" class="text-[11px] font-bold text-slate-400">全31件</span>
+        </div>
+
+        <!-- 検索ボックス -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="skill-search-input" type="text" placeholder="スキル名・素材・特技名（例: マダンテ, 居合一閃）"
+            oninput="onSkillSearchInput(this.value)"
+            class="w-full h-11 pl-9 pr-10 rounded-xl bg-navy-950 border border-slate-700 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          <button id="skill-search-clear" type="button" onclick="clearSkillSearch()"
+            class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center">
+            ✕
+          </button>
+        </div>
+
+        <!-- カテゴリ絞り込みピル -->
+        <div id="skill-category-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- JSで生成 -->
+        </div>
+      </div>
+
+      <!-- 2. オンライン共闘限定スキル・進化ルート早見図（折りたたみ可能） -->
+      <div class="bg-gradient-to-br from-navy-800/95 via-purple-950/30 to-navy-800/95 border border-purple-500/40 rounded-2xl shadow-md overflow-hidden">
+        <button type="button" onclick="toggleCoopTree()"
+          class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left active:bg-purple-500/10 transition-colors">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded-full bg-gradient-to-r from-purple-500 to-amber-500 text-slate-950 text-[10px] font-black shrink-0">🌐 共闘限定</span>
+            <span class="text-xs font-extrabold text-amber-300 truncate">オンライン共闘 進化ルート早見図</span>
+          </div>
+          <span id="coop-tree-arrow" class="text-slate-400 text-xs font-bold transition-transform">▼</span>
+        </button>
+
+        <div id="coop-tree-body" class="px-3 pb-3.5 pt-1 space-y-2.5 border-t border-purple-500/20">
+          <p class="text-[10px] text-slate-300 leading-relaxed">
+            共闘難易度3以上・イベントタマゴ由来の基本4種から上位4種→最上位4種へ進化します。各スキルをタップすると詳細へジャンプします。
+          </p>
+
+          <!-- 基本4種 -->
+          <div class="space-y-1">
+            <div class="text-[10px] font-extrabold text-purple-300">① 基本タマゴスキル（SP100）</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="jumpToSkill('かけだし術士')" class="min-h-[38px] px-2 py-1.5 rounded-xl bg-navy-900/90 border border-purple-500/40 text-[11px] font-extrabold text-purple-200 active:scale-[0.97] transition-transform">かけだし術士</button>
+              <button type="button" onclick="jumpToSkill('ダークファイター')" class="min-h-[38px] px-2 py-1.5 rounded-xl bg-navy-900/90 border border-purple-500/40 text-[11px] font-extrabold text-purple-200 active:scale-[0.97] transition-transform">ダークファイター</button>
+              <button type="button" onclick="jumpToSkill('竜の片鱗')" class="min-h-[38px] px-2 py-1.5 rounded-xl bg-navy-900/90 border border-purple-500/40 text-[11px] font-extrabold text-purple-200 active:scale-[0.97] transition-transform">竜の片鱗</button>
+              <button type="button" onclick="jumpToSkill('風の舞')" class="min-h-[38px] px-2 py-1.5 rounded-xl bg-navy-900/90 border border-purple-500/40 text-[11px] font-extrabold text-purple-200 active:scale-[0.97] transition-transform">風の舞</button>
+            </div>
+          </div>
+
+          <div class="text-center text-purple-400/80 text-xs leading-none">▼ 2種組み合わせ</div>
+
+          <!-- 上位4種 -->
+          <div class="space-y-1">
+            <div class="text-[10px] font-extrabold text-sky-300">② 上位スキル（SP200）</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="jumpToSkill('黒騎士')" class="min-h-[44px] px-2 py-1.5 rounded-xl bg-navy-900/90 border border-sky-500/40 text-left active:scale-[0.97] transition-transform">
+                <div class="text-[11px] font-extrabold text-sky-200">黒騎士</div>
+                <div class="text-[9px] text-slate-400">ダーク＋竜</div>
+              </button>
+              <button type="button" onclick="jumpToSkill('混沌術士')" class="min-h-[44px] px-2 py-1.5 rounded-xl bg-navy-900/90 border border-sky-500/40 text-left active:scale-[0.97] transition-transform">
+                <div class="text-[11px] font-extrabold text-sky-200">混沌術士</div>
+                <div class="text-[9px] text-slate-400">ダーク＋かけだし</div>
+              </button>
+              <button type="button" onclick="jumpToSkill('光の踊り子')" class="min-h-[44px] px-2 py-1.5 rounded-xl bg-navy-900/90 border border-sky-500/40 text-left active:scale-[0.97] transition-transform">
+                <div class="text-[11px] font-extrabold text-sky-200">光の踊り子</div>
+                <div class="text-[9px] text-slate-400">風＋かけだし</div>
+              </button>
+              <button type="button" onclick="jumpToSkill('のぼり竜')" class="min-h-[44px] px-2 py-1.5 rounded-xl bg-navy-900/90 border border-sky-500/40 text-left active:scale-[0.97] transition-transform">
+                <div class="text-[11px] font-extrabold text-sky-200">のぼり竜</div>
+                <div class="text-[9px] text-slate-400">風＋竜</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="text-center text-amber-400/90 text-xs leading-none">▼ 2種組み合わせ（耐性貫通特性付き）</div>
+
+          <!-- 最上位4種 -->
+          <div class="space-y-1">
+            <div class="text-[10px] font-extrabold text-amber-300">③ 最上位特別スキル（SP200）</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="jumpToSkill('覚醒術士')" class="min-h-[48px] px-2 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/60 text-left active:scale-[0.97] transition-transform">
+                <div class="text-[11px] font-black text-amber-300">覚醒術士</div>
+                <div class="text-[9px] text-amber-100/80">黒騎士＋混沌 <span class="text-emerald-300">(素材3種可)</span></div>
+              </button>
+              <button type="button" onclick="jumpToSkill('剣聖')" class="min-h-[48px] px-2 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/60 text-left active:scale-[0.97] transition-transform">
+                <div class="text-[11px] font-black text-amber-300">剣聖</div>
+                <div class="text-[9px] text-amber-100/80">黒騎士＋光の踊り子</div>
+              </button>
+              <button type="button" onclick="jumpToSkill('天舞')" class="min-h-[48px] px-2 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/60 text-left active:scale-[0.97] transition-transform">
+                <div class="text-[11px] font-black text-amber-300">天舞</div>
+                <div class="text-[9px] text-amber-100/80">のぼり竜＋光 <span class="text-emerald-300">(素材3種可)</span></div>
+              </button>
+              <button type="button" onclick="jumpToSkill('覇竜')" class="min-h-[48px] px-2 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/60 text-left active:scale-[0.97] transition-transform">
+                <div class="text-[11px] font-black text-amber-300">覇竜</div>
+                <div class="text-[9px] text-amber-100/80">のぼり竜＋混沌</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. スキル一覧カードコンテナ -->
+      <div id="skills-list-container" class="space-y-2.5">
+        <!-- JSで生成 -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== 画面下部 固定タブバー（ボトムナビ） ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 safe-bottom bg-navy-900/95 backdrop-blur-md border-t border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 h-16">
+      <button id="nav-setup" type="button" onclick="switchTab('setup')"
+        class="flex flex-col items-center justify-center gap-1 text-amber-400 transition-colors active:scale-[0.95]">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span class="text-[10px] font-extrabold">配合設定</span>
+      </button>
+      <button id="nav-result" type="button" onclick="switchTab('result')"
+        class="flex flex-col items-center justify-center gap-1 text-slate-400 transition-colors active:scale-[0.95]">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+        </svg>
+        <span class="text-[10px] font-extrabold">家系図・結果</span>
+      </button>
+      <button id="nav-ref" type="button" onclick="switchTab('ref')"
+        class="flex flex-col items-center justify-center gap-1 text-slate-400 transition-colors active:scale-[0.95]">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        <span class="text-[10px] font-extrabold">耐性カバー</span>
+      </button>
+      <button id="nav-skills" type="button" onclick="switchTab('skills')"
+        class="flex flex-col items-center justify-center gap-1 text-slate-400 transition-colors active:scale-[0.95]">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.747 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="text-[10px] font-extrabold">スキル</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== マイレシピ一覧ボトムシート ==================== -->
+  <div id="recipe-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4"
+    onclick="if (event.target === this) closeRecipeModal()">
+    <div class="w-full max-w-md bg-navy-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-4 pb-6 sm:pb-5 shadow-2xl space-y-3.5 safe-bottom max-h-[85dvh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-xl leading-none">📁</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-black text-white">マイレシピ</span>
+              <span id="recipe-modal-count" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300">0件</span>
+            </div>
+            <div class="text-[10px] text-slate-400">現在の配合・メモを保存していつでも切り替え</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeRecipeModal()"
+          class="w-9 h-9 rounded-xl bg-navy-800 border border-slate-700 text-slate-300 font-black text-sm active:scale-[0.95] shrink-0">✕</button>
+      </div>
+
+      <!-- 新規保存フォーム -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <input id="recipe-name-input" type="text" maxlength="24" placeholder="モンスター名メモ（例: ダークドレアム）"
+          class="flex-1 h-10 px-3 rounded-xl bg-navy-950 border border-slate-700 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        <button id="recipe-save-btn" type="button" onclick="saveCurrentRecipe()"
+          class="h-10 px-3.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black active:scale-[0.96] shrink-0">＋ 保存</button>
+      </div>
+
+      <!-- 保存済みレシピ一覧（縦スクロール） -->
+      <div id="saved-recipes-list" class="space-y-2 overflow-y-auto pr-0.5 flex-1 min-h-[120px]">
+        <!-- JSで生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 家系図ノード メモ編集ボトムシート ==================== -->
+  <div id="node-memo-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4"
+    onclick="if (event.target === this) closeNodeMemoModal()">
+    <div class="w-full max-w-md bg-navy-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-4 pb-6 sm:pb-5 shadow-2xl space-y-3.5 safe-bottom max-h-[88dvh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="modal-node-icon" class="text-xl leading-none">👑</span>
+          <div class="min-w-0">
+            <div id="modal-node-title" class="text-sm font-black text-white truncate">親1・？？？系</div>
+            <div id="modal-node-subtitle" class="text-[10px] text-slate-400">手持ちモンスターと所持スキルをメモ</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeNodeMemoModal()"
+          class="w-9 h-9 rounded-xl bg-navy-800 border border-slate-700 text-slate-300 font-black text-sm active:scale-[0.95] shrink-0">✕</button>
+      </div>
+
+      <!-- 準備OKトグル -->
+      <button id="modal-node-check-btn" type="button" onclick="toggleModalNodeCheck()"
+        class="w-full h-11 rounded-xl border font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+        <!-- JSで更新 -->
+      </button>
+
+      <!-- モンスター名 -->
+      <div class="space-y-1">
+        <label for="modal-monster-name" class="text-[11px] font-extrabold text-slate-300">モンスター名メモ</label>
+        <input id="modal-monster-name" type="text" maxlength="24" placeholder="例：キラーマシン、スライムベホマズン"
+          oninput="onModalMemoInput()"
+          class="w-full h-11 px-3 rounded-xl bg-navy-950 border border-slate-700 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+      </div>
+
+      <!-- 所持スキル（最大3枠） -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span id="modal-skill-label" class="text-[11px] font-extrabold text-slate-300">所持スキル（最大3つ）</span>
+          <span class="text-[10px] text-slate-400">「選ぶ」または自由入力</span>
+        </div>
+
+        <!-- 最終目標スキルからのワンタップ挿入 -->
+        <div id="modal-goal-quick-add" class="hidden space-y-1">
+          <div class="text-[10px] font-bold text-amber-300">最終目標からワンタップ追加：</div>
+          <div id="modal-goal-quick-btns" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <input id="modal-skill-0" type="text" maxlength="24" placeholder="スキル1（例：覚醒術士）"
+              oninput="onModalMemoInput()"
+              class="flex-1 h-10 px-3 rounded-xl bg-navy-950 border border-slate-700 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+            <button type="button" onclick="openSkillPicker('node', 0)"
+              class="h-10 px-3 rounded-xl bg-navy-800 border border-slate-600 text-[11px] font-extrabold text-amber-300 active:scale-[0.95] shrink-0">選ぶ</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="modal-skill-1" type="text" maxlength="24" placeholder="スキル2（例：スーパーガードSP）"
+              oninput="onModalMemoInput()"
+              class="flex-1 h-10 px-3 rounded-xl bg-navy-950 border border-slate-700 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+            <button type="button" onclick="openSkillPicker('node', 1)"
+              class="h-10 px-3 rounded-xl bg-navy-800 border border-slate-600 text-[11px] font-extrabold text-amber-300 active:scale-[0.95] shrink-0">選ぶ</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="modal-skill-2" type="text" maxlength="24" placeholder="スキル3（例：攻撃力アップ4）"
+              oninput="onModalMemoInput()"
+              class="flex-1 h-10 px-3 rounded-xl bg-navy-950 border border-slate-700 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+            <button type="button" onclick="openSkillPicker('node', 2)"
+              class="h-10 px-3 rounded-xl bg-navy-800 border border-slate-600 text-[11px] font-extrabold text-amber-300 active:scale-[0.95] shrink-0">選ぶ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" onclick="clearModalNodeMemo()"
+          class="h-11 px-3.5 rounded-xl bg-navy-800 border border-slate-700 text-xs font-bold text-slate-300 active:scale-[0.97]">
+          この枠をクリア
+        </button>
+        <button type="button" onclick="closeNodeMemoModal()"
+          class="flex-1 h-11 rounded-xl bg-amber-500 text-slate-950 text-xs font-black active:scale-[0.98]">
+          完了
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== スマホ対応 スキル選択ピッカー ==================== -->
+  <div id="skill-picker-modal" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
+    onclick="if (event.target === this) closeSkillPicker()">
+    <div class="w-full max-w-md bg-navy-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-4 pb-6 sm:pb-5 shadow-2xl space-y-3 safe-bottom max-h-[82dvh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800 shrink-0">
+        <div class="min-w-0">
+          <div id="skill-picker-title" class="text-sm font-black text-white">スキルを選択</div>
+          <div class="text-[10px] text-slate-400">タップして入力欄にセット</div>
+        </div>
+        <button type="button" onclick="closeSkillPicker()"
+          class="w-9 h-9 rounded-xl bg-navy-800 border border-slate-700 text-slate-300 font-black text-sm active:scale-[0.95] shrink-0">✕</button>
+      </div>
+
+      <!-- 検索バー -->
+      <input id="skill-picker-search" type="text" placeholder="スキル名で絞り込み..."
+        oninput="onSkillPickerSearch(this.value)"
+        class="w-full h-10 px-3 rounded-xl bg-navy-950 border border-slate-700 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 shrink-0" />
+
+      <!-- カテゴリピル -->
+      <div id="skill-picker-cats" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 shrink-0">
+        <!-- JSで生成 -->
+      </div>
+
+      <!-- 候補リスト -->
+      <div id="skill-picker-list" class="grid grid-cols-2 gap-1.5 overflow-y-auto pr-0.5 flex-1 min-h-[160px]">
+        <!-- JSで生成 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. マスターデータ定義
+    // =========================================================================
+    const STATS = [
+      { id: 'hp',  label: 'HP',    short: 'HP' },
+      { id: 'mp',  label: 'MP',    short: 'MP' },
+      { id: 'atk', label: '攻撃',  short: '攻' },
+      { id: 'def', label: '守備',  short: '守' },
+      { id: 'spd', label: '素早さ', short: '素' },
+      { id: 'int', label: '賢さ',  short: '賢' },
+    ];
+
+    const FAMILIES = [
+      {
+        id: 'slime',
+        name: 'スライム系',
+        short: 'スライム',
+        icon: '💧',
+        stats: ['hp', 'spd', 'int'],
+        bg: 'bg-sky-500/15',
+        border: 'border-sky-400/50',
+        text: 'text-sky-300',
+        active: 'bg-sky-500/25 border-sky-400 ring-1 ring-sky-400 text-white',
+      },
+      {
+        id: 'dragon',
+        name: 'ドラゴン系',
+        short: 'ドラゴン',
+        icon: '🐉',
+        stats: ['hp', 'mp', 'atk'],
+        bg: 'bg-red-500/15',
+        border: 'border-red-400/50',
+        text: 'text-red-300',
+        active: 'bg-red-500/25 border-red-400 ring-1 ring-red-400 text-white',
+      },
+      {
+        id: 'nature',
+        name: '自然系',
+        short: '自然',
+        icon: '🌿',
+        stats: ['def', 'spd', 'int'],
+        bg: 'bg-emerald-500/15',
+        border: 'border-emerald-400/50',
+        text: 'text-emerald-300',
+        active: 'bg-emerald-500/25 border-emerald-400 ring-1 ring-emerald-400 text-white',
+      },
+      {
+        id: 'beast',
+        name: '魔獣系',
+        short: '魔獣',
+        icon: '🦁',
+        stats: ['mp', 'def', 'spd'],
+        bg: 'bg-orange-500/15',
+        border: 'border-orange-400/50',
+        text: 'text-orange-300',
+        active: 'bg-orange-500/25 border-orange-400 ring-1 ring-orange-400 text-white',
+      },
+      {
+        id: 'devil',
+        name: '悪魔系',
+        short: '悪魔',
+        icon: '😈',
+        stats: ['mp', 'atk', 'def'],
+        bg: 'bg-purple-500/15',
+        border: 'border-purple-400/50',
+        text: 'text-purple-300',
+        active: 'bg-purple-500/25 border-purple-400 ring-1 ring-purple-400 text-white',
+      },
+      {
+        id: 'zombie',
+        name: 'ゾンビ系',
+        short: 'ゾンビ',
+        icon: '💀',
+        stats: ['hp', 'mp', 'spd'],
+        bg: 'bg-teal-600/20',
+        border: 'border-teal-400/50',
+        text: 'text-teal-300',
+        active: 'bg-teal-500/25 border-teal-400 ring-1 ring-teal-400 text-white',
+      },
+      {
+        id: 'material',
+        name: '物質系',
+        short: '物質',
+        icon: '🛡️',
+        stats: ['atk', 'def', 'int'],
+        bg: 'bg-stone-500/20',
+        border: 'border-stone-400/50',
+        text: 'text-stone-200',
+        active: 'bg-stone-500/35 border-stone-300 ring-1 ring-stone-300 text-white',
+      },
+      {
+        id: 'unknown',
+        name: '？？？系',
+        short: '？？？',
+        icon: '👑',
+        stats: ['hp', 'atk', 'int'],
+        bg: 'bg-amber-500/15',
+        border: 'border-amber-400/60',
+        text: 'text-amber-300',
+        active: 'bg-amber-500/25 border-amber-400 ring-1 ring-amber-400 text-white',
+      },
+    ];
+
+    const FAMILY_MAP = Object.fromEntries(FAMILIES.map(f => [f.id, f]));
+    const STAT_MAP = Object.fromEntries(STATS.map(s => [s.id, s]));
+
+    const RANKS = [
+      { id: 'G',  maxPlus: 3 },
+      { id: 'F',  maxPlus: 5 },
+      { id: 'E',  maxPlus: 10 },
+      { id: 'D',  maxPlus: 20 },
+      { id: 'C',  maxPlus: 35 },
+      { id: 'B',  maxPlus: 50 },
+      { id: 'A',  maxPlus: 70 },
+      { id: 'S',  maxPlus: 85 },
+      { id: 'X',  maxPlus: 100 },
+    ];
+    const RANK_MAP = Object.fromEntries(RANKS.map(r => [r.id, r]));
+
+    const PRESETS = [800, 1000, 1200, 1500];
+
+    const SKILL_CATEGORIES = [
+      { id: 'all',    label: 'すべて' },
+      { id: 'coop',   label: '🌐 共闘限定' },
+      { id: 'guard',  label: 'ガードSP' },
+      { id: 'magic',  label: '呪文・ブレスSP' },
+      { id: 'sword',  label: '剣技・回復SP' },
+    ];
+
+    // ガードSP 耐性カバー早見チェッカー用マスター
+    const ELEMENT_RESISTS = [
+      { key: '火ガード大',   label: '火' },
+      { key: '水ガード大',   label: '水' },
+      { key: '風ガード大',   label: '風' },
+      { key: '地ガード大',   label: '地' },
+      { key: '爆発ガード大', label: '爆発' },
+      { key: '氷結ガード大', label: '氷結' },
+      { key: '電撃ガード大', label: '電撃' },
+      { key: '光ガード大',   label: '光' },
+      { key: '闇ガード大',   label: '闇' },
+    ];
+
+    const STATUS_RESISTS = [
+      { key: 'どくガード大',     label: 'どく' },
+      { key: 'こんらんガード大', label: 'こんらん' },
+      { key: 'マヒガード大',     label: 'マヒ' },
+      { key: 'ねむりガード大',   label: 'ねむり' },
+      { key: '休みガード大',     label: '休み' },
+      { key: '即死ガード大',     label: '即死' },
+      { key: '幻惑ガード大',     label: '幻惑' },
+      { key: '封じガード大',     label: '封じ' },
+      { key: '弱体化ガード大',   label: '弱体化' },
+      { key: 'MP吸収ガード大',   label: 'MP吸収' },
+    ];
+
+    const STORAGE_KEY_RECIPES = 'dqm4_saved_recipes_v1';
+
+    const SKILLS_DATA = [
+      // === オンライン共闘限定・最上位特別スキル（4種） ===
+      {
+        id: 'kakusei',
+        name: '覚醒術士',
+        category: 'coop',
+        badge: 'coop',
+        tier: '最上位特別スキル',
+        recipe: '黒騎士(200) ＋ 混沌術士(200)',
+        note: '素材3種（ダークファイター＋竜の片鱗＋かけだし術士）で節約可',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: 'メイルストロム', effect: '水全体大+休み' },
+          { sp: 20, name: 'シビリーニョ', effect: '全体マヒ' },
+          { sp: 30, name: 'ミラクルバリア', effect: '全体耐性UP' },
+          { sp: 50, name: 'かしこさ+32', effect: 'ステータス上昇' },
+          { sp: 70, name: 'ベホマズン', effect: '全体大回復' },
+          { sp: 85, name: 'イオグランデ', effect: '爆発全体特大' },
+          { sp: 100, name: 'マダンテ', effect: '全MP光究極呪文' },
+          { sp: 120, name: '爆発ガード大', effect: '耐性+25' },
+          { sp: 150, name: 'メドローア', effect: '火/氷の低い耐性で単体特大' },
+          { sp: 200, name: '大賢者', effect: '特性：呪文時に敵の全耐性-10' },
+        ],
+      },
+      {
+        id: 'kensei',
+        name: '剣聖',
+        category: 'coop',
+        badge: 'coop',
+        tier: '最上位特別スキル',
+        recipe: '黒騎士(200) ＋ 光の踊り子(200)',
+        note: '基本タマゴスキル4種すべて必要',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: 'ミラクルソード', effect: '単体斬撃+HP吸収' },
+          { sp: 20, name: '閃光斬', effect: '光全体斬撃' },
+          { sp: 30, name: 'ベホマラー', effect: '全体回復' },
+          { sp: 50, name: '攻撃力+16', effect: 'ステータス上昇' },
+          { sp: 70, name: '居合一閃', effect: '全体無属性・特性無視斬撃' },
+          { sp: 85, name: 'リザオラル', effect: '自動復活付与' },
+          { sp: 100, name: 'ギガブレイク', effect: '電撃全体極大' },
+          { sp: 120, name: '光ガード大', effect: '耐性+25' },
+          { sp: 150, name: 'グランドネビュラ', effect: '光/闇の低い耐性で全体斬撃' },
+          { sp: 200, name: '大剣豪', effect: '特性：直接攻撃時に敵の全耐性-10' },
+        ],
+      },
+      {
+        id: 'tenbu',
+        name: '天舞',
+        category: 'coop',
+        badge: 'coop',
+        tier: '最上位特別スキル',
+        recipe: 'のぼり竜(200) ＋ 光の踊り子(200)',
+        note: '素材3種（風の舞＋竜の片鱗＋かけだし術士）で節約可',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: 'バギクロス', effect: '風全体大' },
+          { sp: 20, name: 'いなずまダンス', effect: '電撃全体特大踊り' },
+          { sp: 30, name: 'さそう踊り', effect: '全体休み' },
+          { sp: 50, name: 'すばやさ+16', effect: 'ステータス上昇' },
+          { sp: 70, name: 'トルネード', effect: '風全体極大' },
+          { sp: 85, name: 'ハッスルダンス', effect: '味方2〜6回回復踊り' },
+          { sp: 100, name: '百花繚乱', effect: '全体中+命中/耐性ダウン踊り' },
+          { sp: 120, name: '風ガード大', effect: '耐性+25' },
+          { sp: 150, name: '風雷演舞', effect: '風/電撃の低い耐性で全体極大' },
+          { sp: 200, name: '神の踊り手', effect: '特性：踊り時に敵の全耐性-10' },
+        ],
+      },
+      {
+        id: 'haryu',
+        name: '覇竜',
+        category: 'coop',
+        badge: 'coop',
+        tier: '最上位特別スキル',
+        recipe: 'のぼり竜(200) ＋ 混沌術士(200)',
+        note: '基本タマゴスキル4種すべて必要',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: 'ひかりの息', effect: '光全体ブレス+混乱' },
+          { sp: 20, name: 'しゃくねつ', effect: '火全体特大ブレス' },
+          { sp: 30, name: 'ぎゃくふう', effect: '全体ブレス反射' },
+          { sp: 50, name: '守備力+32', effect: 'ステータス上昇' },
+          { sp: 70, name: '火炎竜', effect: '火全体極大' },
+          { sp: 85, name: 'おぞましいおたけび', effect: '全体中+休み' },
+          { sp: 100, name: '絶対零度', effect: '氷結全体極大+休み' },
+          { sp: 120, name: '火ガード大', effect: '耐性+25' },
+          { sp: 150, name: 'メテオブレス', effect: '地/爆発の低い耐性で全体極大ブレス' },
+          { sp: 200, name: '神の息吹', effect: '特性：ブレス時に敵の全耐性-10' },
+        ],
+      },
+
+      // === オンライン共闘限定・上位スキル（4種） ===
+      {
+        id: 'kurokishi',
+        name: '黒騎士',
+        category: 'coop',
+        badge: 'coop',
+        tier: '上位スキル',
+        recipe: 'ダークファイター(100) ＋ 竜の片鱗(100)',
+        evolvesTo: ['覚醒術士', '剣聖'],
+        skills: [
+          { sp: 10, name: 'しっぷうづき', effect: '' },
+          { sp: 20, name: 'ドルクマ', effect: '' },
+          { sp: 30, name: 'かぶとわり', effect: '' },
+          { sp: 50, name: 'スクルト', effect: '' },
+          { sp: 70, name: '氷結らんげき', effect: '' },
+          { sp: 100, name: '暗黒斬', effect: '' },
+          { sp: 150, name: 'ドルモーア', effect: '' },
+          { sp: 200, name: 'フリーズブレード', effect: '' },
+        ],
+      },
+      {
+        id: 'konton',
+        name: '混沌術士',
+        category: 'coop',
+        badge: 'coop',
+        tier: '上位スキル',
+        recipe: 'ダークファイター(100) ＋ かけだし術士(100)',
+        evolvesTo: ['覚醒術士', '覇竜'],
+        skills: [
+          { sp: 10, name: 'ドルクマ', effect: '' },
+          { sp: 20, name: 'バギマ', effect: '' },
+          { sp: 30, name: 'バイキルト', effect: '' },
+          { sp: 50, name: 'キラキラポーン', effect: '' },
+          { sp: 70, name: '流星', effect: '' },
+          { sp: 100, name: 'ベホマラー', effect: '' },
+          { sp: 150, name: 'イオナズン', effect: '' },
+          { sp: 200, name: 'メイルストロム', effect: '' },
+        ],
+      },
+      {
+        id: 'hikari_odoriko',
+        name: '光の踊り子',
+        category: 'coop',
+        badge: 'coop',
+        tier: '上位スキル',
+        recipe: '風の舞(100) ＋ かけだし術士(100)',
+        evolvesTo: ['剣聖', '天舞'],
+        skills: [
+          { sp: 10, name: 'マダンチョ', effect: '' },
+          { sp: 20, name: 'みかわしきゃく', effect: '' },
+          { sp: 30, name: 'さそう踊り', effect: '' },
+          { sp: 50, name: 'ベホマラー', effect: '' },
+          { sp: 70, name: '流星', effect: '' },
+          { sp: 100, name: '炎のダンス', effect: '' },
+          { sp: 150, name: 'ハッスルダンス', effect: '' },
+          { sp: 200, name: '百花繚乱', effect: '' },
+        ],
+      },
+      {
+        id: 'noboriryu',
+        name: 'のぼり竜',
+        category: 'coop',
+        badge: 'coop',
+        tier: '上位スキル',
+        recipe: '風の舞(100) ＋ 竜の片鱗(100)',
+        evolvesTo: ['天舞', '覇竜'],
+        skills: [
+          { sp: 10, name: '火炎の息', effect: '' },
+          { sp: 20, name: 'メラミ', effect: '' },
+          { sp: 30, name: 'バーハ', effect: '' },
+          { sp: 50, name: 'しんくうは', effect: '' },
+          { sp: 70, name: 'いなずま', effect: '' },
+          { sp: 100, name: 'めいそう', effect: '' },
+          { sp: 150, name: 'かがやく息', effect: '' },
+          { sp: 200, name: '火炎竜', effect: '' },
+        ],
+      },
+
+      // === オンライン共闘限定・基本タマゴスキル（4種） ===
+      {
+        id: 'kakedashi',
+        name: 'かけだし術士',
+        category: 'coop',
+        badge: 'coop',
+        tier: '基本タマゴスキル',
+        recipe: '入手：共闘難易度3以上・イベントタマゴ等',
+        evolvesTo: ['混沌術士', '光の踊り子'],
+        skills: [
+          { sp: 3, name: 'メラ', effect: '' },
+          { sp: 10, name: 'デイン', effect: '' },
+          { sp: 20, name: 'インテ', effect: '' },
+          { sp: 30, name: 'スカラ', effect: '' },
+          { sp: 50, name: 'イオ', effect: '' },
+          { sp: 70, name: 'ラリホー', effect: '' },
+          { sp: 85, name: 'ベホイミ', effect: '' },
+          { sp: 100, name: 'ヒャダルコ', effect: '' },
+        ],
+      },
+      {
+        id: 'dark_fighter',
+        name: 'ダークファイター',
+        category: 'coop',
+        badge: 'coop',
+        tier: '基本タマゴスキル',
+        recipe: '入手：共闘難易度3以上・イベントタマゴ等',
+        evolvesTo: ['黒騎士', '混沌術士'],
+        skills: [
+          { sp: 3, name: 'ひょうけつ斬り', effect: '' },
+          { sp: 10, name: 'ルカニ', effect: '' },
+          { sp: 20, name: 'やいばくだき', effect: '' },
+          { sp: 30, name: 'たぎる', effect: '' },
+          { sp: 50, name: 'さみだれ斬り', effect: '' },
+          { sp: 70, name: 'アンカーナックル', effect: '' },
+          { sp: 85, name: 'ザキ', effect: '' },
+          { sp: 100, name: 'ドルクマ', effect: '' },
+        ],
+      },
+      {
+        id: 'ryu_henrin',
+        name: '竜の片鱗',
+        category: 'coop',
+        badge: 'coop',
+        tier: '基本タマゴスキル',
+        recipe: '入手：共闘難易度3以上・イベントタマゴ等',
+        evolvesTo: ['黒騎士', 'のぼり竜'],
+        skills: [
+          { sp: 3, name: '火の息', effect: '' },
+          { sp: 10, name: 'ハートブレイク', effect: '' },
+          { sp: 20, name: 'やいばくだき', effect: '' },
+          { sp: 30, name: 'ひばしら', effect: '' },
+          { sp: 50, name: 'おたけび', effect: '' },
+          { sp: 70, name: '息をすいこむ', effect: '' },
+          { sp: 85, name: 'こおりの息', effect: '' },
+          { sp: 100, name: 'マグマ', effect: '' },
+        ],
+      },
+      {
+        id: 'kaze_mai',
+        name: '風の舞',
+        category: 'coop',
+        badge: 'coop',
+        tier: '基本タマゴスキル',
+        recipe: '入手：共闘難易度3以上・イベントタマゴ等',
+        evolvesTo: ['光の踊り子', 'のぼり竜'],
+        skills: [
+          { sp: 3, name: 'バギ', effect: '' },
+          { sp: 10, name: 'ふしぎな踊り', effect: '' },
+          { sp: 20, name: 'さそう踊り', effect: '' },
+          { sp: 30, name: 'かまいたち', effect: '' },
+          { sp: 50, name: 'おうぎのまい', effect: '' },
+          { sp: 70, name: 'バーハ', effect: '' },
+          { sp: 85, name: 'バギマ', effect: '' },
+          { sp: 100, name: 'しんくうは', effect: '' },
+        ],
+      },
+
+      // === オンライン共闘・他国限定 ガードSP（3種） ===
+      {
+        id: 'super_guard_sp',
+        name: 'スーパーガードSP',
+        category: 'guard',
+        isCoop: true,
+        badge: 'coop_other',
+        tier: 'ガードSP',
+        recipe: '入手：共闘難易度3以上・オンライン他国マスターのタマゴ等',
+        note: 'ステータス上昇なし・属性＆状態異常のガード大(+25)を8種習得',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: 'MP吸収ガード大', effect: '耐性+25' },
+          { sp: 20, name: '火ガード大', effect: '耐性+25' },
+          { sp: 30, name: 'どくガード大', effect: '耐性+25' },
+          { sp: 50, name: '幻惑ガード大', effect: '耐性+25' },
+          { sp: 75, name: '電撃ガード大', effect: '耐性+25' },
+          { sp: 100, name: 'マヒガード大', effect: '耐性+25' },
+          { sp: 150, name: '光ガード大', effect: '耐性+25' },
+          { sp: 200, name: '弱体化ガード大', effect: '耐性+25' },
+        ],
+      },
+      {
+        id: 'ultra_guard_sp',
+        name: 'ウルトラガードSP',
+        category: 'guard',
+        isCoop: true,
+        badge: 'coop_other',
+        tier: 'ガードSP',
+        recipe: '入手：共闘難易度3以上・オンライン他国マスター・ちいさなメダル報酬等',
+        note: 'ステータス上昇なし・属性＆状態異常のガード大(+25)を8種習得',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: 'MP吸収ガード大', effect: '耐性+25' },
+          { sp: 20, name: '水ガード大', effect: '耐性+25' },
+          { sp: 30, name: '休みガード大', effect: '耐性+25' },
+          { sp: 50, name: '幻惑ガード大', effect: '耐性+25' },
+          { sp: 75, name: '地ガード大', effect: '耐性+25' },
+          { sp: 100, name: 'こんらんガード大', effect: '耐性+25' },
+          { sp: 150, name: '氷結ガード大', effect: '耐性+25' },
+          { sp: 200, name: '封じガード大', effect: '耐性+25' },
+        ],
+      },
+      {
+        id: 'miracle_guard_sp',
+        name: 'ミラクルガードSP',
+        category: 'guard',
+        isCoop: true,
+        badge: 'coop_other',
+        tier: 'ガードSP',
+        recipe: '入手：共闘難易度3以上・オンライン他国マスターのタマゴ等',
+        note: 'ステータス上昇なし・属性＆状態異常のガード大(+25)を8種習得',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: 'MP吸収ガード大', effect: '耐性+25' },
+          { sp: 20, name: 'どくガード大', effect: '耐性+25' },
+          { sp: 30, name: '闇ガード大', effect: '耐性+25' },
+          { sp: 50, name: '即死ガード大', effect: '耐性+25' },
+          { sp: 75, name: '爆発ガード大', effect: '耐性+25' },
+          { sp: 100, name: '幻惑ガード大', effect: '耐性+25' },
+          { sp: 150, name: '風ガード大', effect: '耐性+25' },
+          { sp: 200, name: 'ねむりガード大', effect: '耐性+25' },
+        ],
+      },
+
+      // === 呪文・ブレスSP（通常組み合わせ） ===
+      {
+        id: 'grand_spell_sp',
+        name: 'グランスペルSP',
+        category: 'magic',
+        badge: null,
+        tier: '呪文SP',
+        recipe: '闇の爆炎SP(200) ＋ 聖なる吹雪SP(200)',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: 'メラガイアー', effect: '' },
+          { sp: 20, name: 'ジゴデイン', effect: '' },
+          { sp: 30, name: 'ドルマドン', effect: '' },
+          { sp: 50, name: 'バギムーチョ', effect: '' },
+          { sp: 70, name: 'マヒャデドス', effect: '' },
+          { sp: 100, name: 'イオグランデ', effect: '' },
+          { sp: 120, name: 'ギラグレイド', effect: '' },
+          { sp: 150, name: 'ザバトローム', effect: '' },
+          { sp: 200, name: 'ジバルンバ', effect: '' },
+        ],
+      },
+      {
+        id: 'yami_bakuen_sp',
+        name: '闇の爆炎SP',
+        category: 'magic',
+        badge: null,
+        tier: '呪文SP',
+        recipe: '火・地・闇・爆発の極意から2種',
+        evolvesTo: ['グランスペルSP'],
+        skills: [
+          { sp: 10, name: 'メラゾーマ', effect: '' },
+          { sp: 20, name: 'ドルモーア', effect: '' },
+          { sp: 30, name: 'イオナズン', effect: '' },
+          { sp: 50, name: '灼熱斬', effect: '' },
+          { sp: 70, name: '大地斬', effect: '' },
+          { sp: 85, name: '暗黒斬', effect: '' },
+          { sp: 100, name: 'ジバルンバ', effect: '' },
+          { sp: 120, name: 'メラガイアー', effect: '' },
+          { sp: 150, name: 'ドルマドン', effect: '' },
+          { sp: 200, name: 'イオグランデ', effect: '' },
+        ],
+      },
+      {
+        id: 'seinaru_fubuki_sp',
+        name: '聖なる吹雪SP',
+        category: 'magic',
+        badge: null,
+        tier: '呪文SP',
+        recipe: '水・風・氷結・電撃・光の極意から2種',
+        evolvesTo: ['グランスペルSP'],
+        skills: [
+          { sp: 10, name: 'バギクロス', effect: '' },
+          { sp: 20, name: 'ギガデイン', effect: '' },
+          { sp: 30, name: 'マヒャド', effect: '' },
+          { sp: 50, name: '閃光斬', effect: '' },
+          { sp: 70, name: 'フリーズブレード', effect: '' },
+          { sp: 85, name: 'ザバトローム', effect: '' },
+          { sp: 100, name: 'バギムーチョ', effect: '' },
+          { sp: 120, name: 'ジゴデイン', effect: '' },
+          { sp: 150, name: 'マヒャデドス', effect: '' },
+          { sp: 200, name: 'ギラグレイド', effect: '' },
+        ],
+      },
+      {
+        id: 'grand_breath_sp',
+        name: 'グランドブレスSP',
+        category: 'magic',
+        badge: null,
+        tier: 'ブレスSP',
+        recipe: '獄炎・氷獄・ブレスマスターから2種',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: 'あまい息', effect: '' },
+          { sp: 20, name: 'おたけび', effect: '' },
+          { sp: 30, name: 'どくの息', effect: '' },
+          { sp: 50, name: 'ひかりの息', effect: '' },
+          { sp: 70, name: 'やみの息', effect: '' },
+          { sp: 85, name: '息をすいこむ', effect: '' },
+          { sp: 100, name: 'やけつく息', effect: '' },
+          { sp: 120, name: 'サンドブレス', effect: '' },
+          { sp: 150, name: '煉獄火炎', effect: '' },
+          { sp: 200, name: '絶対零度', effect: '' },
+        ],
+      },
+
+      // === 剣技・回復SP（通常組み合わせ） ===
+      {
+        id: 'kengou_sp',
+        name: 'けんごうSP',
+        category: 'sword',
+        badge: null,
+        tier: '剣技SP',
+        recipe: '風炎・風雷・爆氷・氷炎の剣技から2種',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: '灼熱斬', effect: '' },
+          { sp: 20, name: '海波斬', effect: '' },
+          { sp: 30, name: 'キングダムソード', effect: '' },
+          { sp: 50, name: '空裂斬', effect: '' },
+          { sp: 70, name: '大地斬', effect: '' },
+          { sp: 85, name: 'フリーズブレード', effect: '' },
+          { sp: 100, name: '閃光斬', effect: '' },
+          { sp: 120, name: '暗黒斬', effect: '' },
+          { sp: 150, name: 'ギガクロスブレイク', effect: '' },
+          { sp: 200, name: 'ダークブレイク', effect: '' },
+        ],
+      },
+      {
+        id: 'fuen_kengi',
+        name: '風炎の剣技',
+        category: 'sword',
+        badge: null,
+        tier: '剣技',
+        recipe: 'レッドソード ＋ グリーンソード',
+        evolvesTo: ['けんごうSP'],
+        skills: [
+          { sp: 10, name: 'かえん斬り', effect: '' },
+          { sp: 20, name: 'しっぷうづき', effect: '' },
+          { sp: 30, name: 'しんくう斬り', effect: '' },
+          { sp: 50, name: 'ドラゴン斬り', effect: '' },
+          { sp: 70, name: 'あくま斬り', effect: '' },
+          { sp: 100, name: '空裂斬', effect: '' },
+          { sp: 150, name: '灼熱斬', effect: '' },
+          { sp: 200, name: 'ばくれつけん', effect: '' },
+        ],
+      },
+      {
+        id: 'furai_kengi',
+        name: '風雷の剣技',
+        category: 'sword',
+        badge: null,
+        tier: '剣技',
+        recipe: 'イエローソード ＋ グリーンソード',
+        evolvesTo: ['けんごうSP'],
+        skills: [
+          { sp: 10, name: 'しんくう斬り', effect: '' },
+          { sp: 20, name: 'さみだれ斬り', effect: '' },
+          { sp: 30, name: 'いなずま斬り', effect: '' },
+          { sp: 50, name: 'しっぷうづき', effect: '' },
+          { sp: 70, name: 'スライムたたき', effect: '' },
+          { sp: 100, name: '空裂斬', effect: '' },
+          { sp: 150, name: 'ミラクルソード', effect: '' },
+          { sp: 200, name: 'ギガブレイク', effect: '' },
+        ],
+      },
+      {
+        id: 'bakuhyo_kengi',
+        name: '爆氷の剣技',
+        category: 'sword',
+        badge: null,
+        tier: '剣技',
+        recipe: 'イエローソード ＋ ブルーソード',
+        evolvesTo: ['けんごうSP'],
+        skills: [
+          { sp: 10, name: 'ひょうけつ斬り', effect: '' },
+          { sp: 20, name: 'しっぷうづき', effect: '' },
+          { sp: 30, name: 'いなずま斬り', effect: '' },
+          { sp: 50, name: 'メタル斬り', effect: '' },
+          { sp: 70, name: 'だいせつだん', effect: '' },
+          { sp: 100, name: '大地斬', effect: '' },
+          { sp: 150, name: 'フリーズブレード', effect: '' },
+          { sp: 200, name: 'ばくれつけん', effect: '' },
+        ],
+      },
+      {
+        id: 'hyoen_kengi',
+        name: '氷炎の剣技',
+        category: 'sword',
+        badge: null,
+        tier: '剣技',
+        recipe: 'レッドソード ＋ ブルーソード',
+        evolvesTo: ['けんごうSP'],
+        skills: [
+          { sp: 10, name: 'ひょうけつ斬り', effect: '' },
+          { sp: 20, name: 'さみだれ斬り', effect: '' },
+          { sp: 30, name: 'かえん斬り', effect: '' },
+          { sp: 50, name: 'けもの斬り', effect: '' },
+          { sp: 70, name: 'ゾンビ斬り', effect: '' },
+          { sp: 100, name: '灼熱斬', effect: '' },
+          { sp: 150, name: 'フリーズブレード', effect: '' },
+          { sp: 200, name: 'ミラクルソード', effect: '' },
+        ],
+      },
+      {
+        id: 'cho_kaifuku_sp',
+        name: '超回復SP',
+        category: 'sword',
+        badge: null,
+        tier: '回復SP',
+        recipe: '全体回復 ＋ [HP回復 または 異常回復]',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: 'ベホイム', effect: '' },
+          { sp: 20, name: 'みかわしきゃく', effect: '' },
+          { sp: 30, name: 'ハッスルダンス', effect: '' },
+          { sp: 50, name: 'ベホマラー', effect: '' },
+          { sp: 70, name: 'ミラクルバリア', effect: '' },
+          { sp: 100, name: 'メガザルダンス', effect: '' },
+          { sp: 150, name: 'ザオリク', effect: '' },
+          { sp: 200, name: 'ベホマズン', effect: '' },
+        ],
+      },
+
+      // === 属性ガードSP 6種（通常組み合わせ） ===
+      {
+        id: 'yogan_guard_sp',
+        name: '溶岩ガードSP',
+        category: 'guard',
+        badge: null,
+        tier: '属性ガードSP',
+        recipe: '火ガード(150) ＋ 地ガード(150)',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: '最大HP+8', effect: 'ステータス上昇' },
+          { sp: 20, name: '最大MP+16', effect: 'ステータス上昇' },
+          { sp: 30, name: '最大HP+20', effect: 'ステータス上昇' },
+          { sp: 50, name: '最大MP+40', effect: 'ステータス上昇' },
+          { sp: 70, name: '最大HP+36', effect: 'ステータス上昇' },
+          { sp: 85, name: '最大MP+72', effect: 'ステータス上昇' },
+          { sp: 100, name: '弱体化ガード大', effect: '耐性+25' },
+          { sp: 120, name: '幻惑ガード大', effect: '耐性+25' },
+          { sp: 150, name: '火ガード大', effect: '耐性+25' },
+          { sp: 200, name: '地ガード大', effect: '耐性+25' },
+        ],
+      },
+      {
+        id: 'ryuhyo_guard_sp',
+        name: '流氷ガードSP',
+        category: 'guard',
+        badge: null,
+        tier: '属性ガードSP',
+        recipe: '水ガード(150) ＋ 氷結ガード(150)',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: '最大HP+8', effect: 'ステータス上昇' },
+          { sp: 20, name: '最大MP+16', effect: 'ステータス上昇' },
+          { sp: 30, name: '最大HP+20', effect: 'ステータス上昇' },
+          { sp: 50, name: '最大MP+40', effect: 'ステータス上昇' },
+          { sp: 70, name: '最大HP+36', effect: 'ステータス上昇' },
+          { sp: 85, name: '最大MP+72', effect: 'ステータス上昇' },
+          { sp: 100, name: '弱体化ガード大', effect: '耐性+25' },
+          { sp: 120, name: '封じガード大', effect: '耐性+25' },
+          { sp: 150, name: '氷結ガード大', effect: '耐性+25' },
+          { sp: 200, name: '水ガード大', effect: '耐性+25' },
+        ],
+      },
+      {
+        id: 'bakufu_guard_sp',
+        name: '爆風ガードSP',
+        category: 'guard',
+        badge: null,
+        tier: '属性ガードSP',
+        recipe: '風ガード(150) ＋ 爆発ガード(150)',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: '最大HP+8', effect: 'ステータス上昇' },
+          { sp: 20, name: '最大MP+16', effect: 'ステータス上昇' },
+          { sp: 30, name: '最大HP+20', effect: 'ステータス上昇' },
+          { sp: 50, name: '最大MP+40', effect: 'ステータス上昇' },
+          { sp: 70, name: '最大HP+36', effect: 'ステータス上昇' },
+          { sp: 85, name: '最大MP+72', effect: 'ステータス上昇' },
+          { sp: 100, name: '休みガード大', effect: '耐性+25' },
+          { sp: 120, name: 'こんらんガード大', effect: '耐性+25' },
+          { sp: 150, name: '爆発ガード大', effect: '耐性+25' },
+          { sp: 200, name: '風ガード大', effect: '耐性+25' },
+        ],
+      },
+      {
+        id: 'shirokuro_guard_sp',
+        name: '白黒ガードSP',
+        category: 'guard',
+        badge: null,
+        tier: '属性ガードSP',
+        recipe: '光ガード(150) ＋ 闇ガード(150)',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: '最大HP+8', effect: 'ステータス上昇' },
+          { sp: 20, name: '最大MP+16', effect: 'ステータス上昇' },
+          { sp: 30, name: '最大HP+20', effect: 'ステータス上昇' },
+          { sp: 50, name: '最大MP+40', effect: 'ステータス上昇' },
+          { sp: 70, name: '最大HP+36', effect: 'ステータス上昇' },
+          { sp: 85, name: '最大MP+72', effect: 'ステータス上昇' },
+          { sp: 100, name: 'MP吸収ガード大', effect: '耐性+25' },
+          { sp: 120, name: '即死ガード大', effect: '耐性+25' },
+          { sp: 150, name: '光ガード大', effect: '耐性+25' },
+          { sp: 200, name: '闇ガード大', effect: '耐性+25' },
+        ],
+      },
+      {
+        id: 'shogeki_guard_sp',
+        name: '衝撃ガードSP',
+        category: 'guard',
+        badge: null,
+        tier: '属性ガードSP',
+        recipe: '地ガード(150) ＋ 爆発ガード(150)',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: '最大HP+8', effect: 'ステータス上昇' },
+          { sp: 20, name: '最大MP+16', effect: 'ステータス上昇' },
+          { sp: 30, name: '最大HP+20', effect: 'ステータス上昇' },
+          { sp: 50, name: '最大MP+40', effect: 'ステータス上昇' },
+          { sp: 70, name: '最大HP+36', effect: 'ステータス上昇' },
+          { sp: 85, name: '最大MP+72', effect: 'ステータス上昇' },
+          { sp: 100, name: '幻惑ガード大', effect: '耐性+25' },
+          { sp: 120, name: 'どくガード大', effect: '耐性+25' },
+          { sp: 150, name: '地ガード大', effect: '耐性+25' },
+          { sp: 200, name: '爆発ガード大', effect: '耐性+25' },
+        ],
+      },
+      {
+        id: 'inazuma_guard_sp',
+        name: '稲妻ガードSP',
+        category: 'guard',
+        badge: null,
+        tier: '属性ガードSP',
+        recipe: '電撃ガード(150) ＋ 光ガード(150)',
+        evolvesTo: [],
+        skills: [
+          { sp: 10, name: '最大HP+8', effect: 'ステータス上昇' },
+          { sp: 20, name: '最大MP+16', effect: 'ステータス上昇' },
+          { sp: 30, name: '最大HP+20', effect: 'ステータス上昇' },
+          { sp: 50, name: '最大MP+40', effect: 'ステータス上昇' },
+          { sp: 70, name: '最大HP+36', effect: 'ステータス上昇' },
+          { sp: 85, name: '最大MP+72', effect: 'ステータス上昇' },
+          { sp: 100, name: '封じガード大', effect: '耐性+25' },
+          { sp: 120, name: 'マヒガード大', effect: '耐性+25' },
+          { sp: 150, name: '電撃ガード大', effect: '耐性+25' },
+          { sp: 200, name: '光ガード大', effect: '耐性+25' },
+        ],
+      },
+    ];
+
+    // =========================================================================
+    // 2. アプリケーション状態
+    // =========================================================================
+    const state = {
+      activeTab: 'setup', // 'setup' | 'result' | 'ref' | 'skills'
+      targetFamily: 'unknown',
+      rank: 'X',
+      plusValue: 100,
+      primaryStat: 'atk',
+      secondaryStat: null, // null なら指定なし
+      mode: 'remake',      // 'remake' | 'free'
+      selectedCandidateIdx: 0,
+      candidates: [],
+      baseInputs: {
+        hp: 1000,
+        mp: 800,
+        atk: 1000,
+        def: 1000,
+        spd: 1000,
+        int: 1000,
+      },
+      // スキルタブ状態
+      skillQuery: '',
+      skillCategory: 'all',
+      expandedSkills: new Set(),
+      coopTreeOpen: true,
+      // 家系図 準備OKチェック＆マイレシピ状態
+      checkedNodes: {}, // { p1: true, p2: false, gp0: true, gp1: false, gp2: false, gp3: false }
+      nodeMemos: {},    // { p1: { name: '', skills: ['', '', ''] }, ... }
+      goalSkills: ['', '', ''],
+      editingNodeKey: null,
+      savedRecipes: [],
+      activeRecipeId: null,
+      // ガードSP 耐性カバーチェッカー状態
+      selectedGuardIds: [],
+      // スキル選択ピッカー状態
+      pickerTarget: null, // { type: 'goal' | 'node', idx: 0 | 1 | 2 }
+      pickerQuery: '',
+      pickerCat: 'all',
+    };
+
+    const NODE_ROLE_LABELS = {
+      child: '誕生モンスター',
+      p1: '親1',
+      p2: '親2',
+      gp0: '祖1',
+      gp1: '祖2',
+      gp2: '祖3',
+      gp3: '祖4',
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const PICKER_EXTRA_SKILLS = [
+      { name: 'HPアップ4', cat: 'extra', tag: 'ステUP' },
+      { name: 'HPアップ3', cat: 'extra', tag: 'ステUP' },
+      { name: 'MPアップ4', cat: 'extra', tag: 'ステUP' },
+      { name: 'MPアップ3', cat: 'extra', tag: 'ステUP' },
+      { name: '攻撃力アップ4', cat: 'extra', tag: 'ステUP' },
+      { name: '攻撃力アップ3', cat: 'extra', tag: 'ステUP' },
+      { name: '守備力アップ4', cat: 'extra', tag: 'ステUP' },
+      { name: '守備力アップ3', cat: 'extra', tag: 'ステUP' },
+      { name: 'すばやさアップ4', cat: 'extra', tag: 'ステUP' },
+      { name: 'すばやさアップ3', cat: 'extra', tag: 'ステUP' },
+      { name: 'かしこさアップ4', cat: 'extra', tag: 'ステUP' },
+      { name: 'かしこさアップ3', cat: 'extra', tag: 'ステUP' },
+      { name: '火の極意', cat: 'extra', tag: '極意' },
+      { name: '水の極意', cat: 'extra', tag: '極意' },
+      { name: '風の極意', cat: 'extra', tag: '極意' },
+      { name: '地の極意', cat: 'extra', tag: '極意' },
+      { name: '爆発の極意', cat: 'extra', tag: '極意' },
+      { name: '氷結の極意', cat: 'extra', tag: '極意' },
+      { name: '電撃の極意', cat: 'extra', tag: '極意' },
+      { name: '光の極意', cat: 'extra', tag: '極意' },
+      { name: '闇の極意', cat: 'extra', tag: '極意' },
+    ];
+
+    const PICKER_CATEGORIES = [
+      { id: 'all',   label: 'すべて' },
+      { id: 'coop',  label: '🌐 共闘' },
+      { id: 'guard', label: 'ガードSP' },
+      { id: 'sp',    label: '呪文・剣技SP' },
+      { id: 'extra', label: 'ステUP・極意' },
+    ];
+
+    function openSkillPicker(type, idx) {
+      state.pickerTarget = { type, idx };
+      state.pickerQuery = '';
+      state.pickerCat = 'all';
+      const titleEl = document.getElementById('skill-picker-title');
+      if (titleEl) {
+        titleEl.textContent = type === 'goal'
+          ? `最終目標スキル${idx + 1} を選択`
+          : `所持スキル${idx + 1} を選択`;
+      }
+      const searchEl = document.getElementById('skill-picker-search');
+      if (searchEl) searchEl.value = '';
+      renderSkillPicker();
+      document.getElementById('skill-picker-modal').classList.remove('hidden');
+    }
+
+    function closeSkillPicker() {
+      state.pickerTarget = null;
+      document.getElementById('skill-picker-modal').classList.add('hidden');
+    }
+
+    function onSkillPickerSearch(val) {
+      state.pickerQuery = val;
+      renderSkillPicker();
+    }
+
+    function selectSkillPickerCat(cat) {
+      state.pickerCat = cat;
+      renderSkillPicker();
+    }
+
+    function applyPickedSkill(skillName) {
+      if (!state.pickerTarget) return;
+      const { type, idx } = state.pickerTarget;
+      if (type === 'goal') {
+        state.goalSkills[idx] = skillName;
+        const inputEl = document.getElementById(`goal-skill-input-${idx}`);
+        if (inputEl) inputEl.value = skillName;
+        syncActiveRecipeProgress();
+        renderGoalSkillsSection();
+        renderTreeCardsOnly();
+      } else if (type === 'node') {
+        const inputEl = document.getElementById(`modal-skill-${idx}`);
+        if (inputEl) inputEl.value = skillName;
+        onModalMemoInput();
+      }
+      closeSkillPicker();
+    }
+
+    function renderSkillPicker() {
+      const catsEl = document.getElementById('skill-picker-cats');
+      if (catsEl) {
+        catsEl.innerHTML = PICKER_CATEGORIES.map(c => {
+          const isSel = state.pickerCat === c.id;
+          return `
+            <button type="button" onclick="selectSkillPickerCat('${c.id}')"
+              class="shrink-0 px-2.5 py-1.5 rounded-xl border text-[11px] font-extrabold active:scale-[0.96] ${
+                isSel
+                  ? 'bg-amber-500 border-amber-300 text-slate-950'
+                  : 'bg-navy-800 border-slate-700 text-slate-300'
+              }">${c.label}</button>
+          `;
+        }).join('');
+      }
+
+      const allItems = [
+        ...SKILLS_DATA.map(s => ({
+          name: s.name,
+          cat: s.category === 'coop' ? 'coop' : s.category === 'guard' ? 'guard' : 'sp',
+          isCoop: s.category === 'coop' || !!s.isCoop,
+          tag: s.tier,
+        })),
+        ...PICKER_EXTRA_SKILLS.map(e => ({ ...e, isCoop: false })),
+      ];
+
+      const q = (state.pickerQuery || '').trim().toLowerCase();
+      const filtered = allItems.filter(item => {
+        if (state.pickerCat === 'coop' && !item.isCoop) return false;
+        if (state.pickerCat !== 'all' && state.pickerCat !== 'coop' && item.cat !== state.pickerCat) return false;
+        if (q && !item.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById('skill-picker-list');
+      if (!listEl) return;
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400">一致するスキルがありません（直接手入力もできます）</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => `
+        <button type="button" onclick="applyPickedSkill('${escapeHtml(item.name).replace(/'/g, "\\'")}')"
+          class="min-h-[42px] px-2.5 py-2 rounded-xl bg-navy-800/90 border border-slate-700/80 hover:border-amber-400/60 text-left active:scale-[0.97] transition-all">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold text-white truncate">${escapeHtml(item.name)}</span>
+            ${item.isCoop ? '<span class="text-[9px] text-purple-300 shrink-0">🌐</span>' : ''}
+          </div>
+          <div class="text-[9px] text-slate-400 truncate">${escapeHtml(item.tag)}</div>
+        </button>
+      `).join('');
+    }
+
+    function calcBoostPercent(pt, plusVal) {
+      return pt * 2 * (plusVal / 100);
+    }
+
+    // 通常配合の成立条件：祖父母4体の中に「親1と同系統」と「親2と同系統」が別枠で含まれること
+    function isValidLineage(p1, p2, gps) {
+      for (let i = 0; i < 4; i++) {
+        if (gps[i] !== p1) continue;
+        for (let j = 0; j < 4; j++) {
+          if (i !== j && gps[j] === p2) return true;
+        }
+      }
+      return false;
+    }
+
+    // 親1の下に親1と同系統(祖1)、親2の下に親2と同系統(祖3)が並ぶよう整列
+    function arrangeGrandparents(p1, p2, gps) {
+      const rest = [...gps];
+      const idx1 = rest.indexOf(p1);
+      const gp0 = rest.splice(idx1, 1)[0];
+      const idx2 = rest.indexOf(p2);
+      const gp2 = rest.splice(idx2, 1)[0];
+      return [gp0, rest[0], gp2, rest[1]];
+    }
+
+    function evaluateLineage(p1, p2, gp0, gp1, gp2, gp3) {
+      const points = { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, int: 0 };
+
+      FAMILY_MAP[p1].stats.forEach(s => { points[s] += 2; });
+      FAMILY_MAP[p2].stats.forEach(s => { points[s] += 2; });
+
+      const gps = [gp0, gp1, gp2, gp3];
+      gps.forEach(g => {
+        FAMILY_MAP[g].stats.forEach(s => { points[s] += 1; });
+      });
+
+      const uniqueCount = new Set(gps).size;
+      const isDiverse = uniqueCount === 4;
+      if (isDiverse) {
+        STATS.forEach(st => { points[st.id] += 2; });
+      }
+
+      const totalPoints = STATS.reduce((acc, st) => acc + points[st.id], 0);
+      return {
+        p1,
+        p2,
+        gps,
+        points,
+        uniqueCount,
+        isDiverse,
+        totalPoints,
+      };
+    }
+
+    // =========================================================================
+    // 3. 最適化全探索
+    // =========================================================================
+    function runOptimization() {
+      const famIds = FAMILIES.map(f => f.id);
+      const p1List = state.mode === 'remake' ? [state.targetFamily] : famIds;
+      const pri = state.primaryStat;
+      const sec = state.secondaryStat;
+
+      let bestPrimary = null;
+      let bestBalanced = null;
+      let bestDiverse = null;
+
+      const isBetterPrimary = (a, b) => {
+        if (!b) return true;
+        if (a.points[pri] !== b.points[pri]) return a.points[pri] > b.points[pri];
+        if (sec && a.points[sec] !== b.points[sec]) return a.points[sec] > b.points[sec];
+        if (a.isDiverse !== b.isDiverse) return a.isDiverse;
+        return a.totalPoints > b.totalPoints;
+      };
+
+      const isBetterBalanced = (a, b) => {
+        if (!sec) return false;
+        if (!b) return true;
+        const sumA = a.points[pri] + a.points[sec];
+        const sumB = b.points[pri] + b.points[sec];
+        if (sumA !== sumB) return sumA > sumB;
+        const minA = Math.min(a.points[pri], a.points[sec]);
+        const minB = Math.min(b.points[pri], b.points[sec]);
+        if (minA !== minB) return minA > minB;
+        if (a.points[pri] !== b.points[pri]) return a.points[pri] > b.points[pri];
+        if (a.isDiverse !== b.isDiverse) return a.isDiverse;
+        return a.totalPoints > b.totalPoints;
+      };
+
+      const isBetterDiverse = (a, b) => {
+        if (!a.isDiverse) return false;
+        if (!b) return true;
+        if (a.points[pri] !== b.points[pri]) return a.points[pri] > b.points[pri];
+        if (sec && a.points[sec] !== b.points[sec]) return a.points[sec] > b.points[sec];
+        return a.totalPoints > b.totalPoints;
+      };
+
+      for (let i1 = 0; i1 < p1List.length; i1++) {
+        const p1 = p1List[i1];
+        for (let i2 = 0; i2 < famIds.length; i2++) {
+          const p2 = famIds[i2];
+          // 自由配合時は対称ペアの重複を削減
+          if (state.mode === 'free' && i2 < i1) continue;
+
+          for (let g0 = 0; g0 < famIds.length; g0++) {
+            for (let g1 = g0; g1 < famIds.length; g1++) {
+              for (let g2 = g1; g2 < famIds.length; g2++) {
+                for (let g3 = g2; g3 < famIds.length; g3++) {
+                  const rawGps = [famIds[g0], famIds[g1], famIds[g2], famIds[g3]];
+                  if (!isValidLineage(p1, p2, rawGps)) continue;
+
+                  const ordered = arrangeGrandparents(p1, p2, rawGps);
+                  const res = evaluateLineage(p1, p2, ordered[0], ordered[1], ordered[2], ordered[3]);
+
+                  if (isBetterPrimary(res, bestPrimary)) bestPrimary = res;
+                  if (sec && isBetterBalanced(res, bestBalanced)) bestBalanced = res;
+                  if (isBetterDiverse(res, bestDiverse)) bestDiverse = res;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      const candidates = [];
+      const sameKey = (c) => `${c.p1}|${c.p2}|${[...c.gps].sort().join(',')}`;
+      const seen = new Set();
+
+      if (bestPrimary) {
+        const label = sec
+          ? `第1優先特化 (${STAT_MAP[pri].short}+${bestPrimary.points[pri]} / ${STAT_MAP[sec].short}+${bestPrimary.points[sec]})`
+          : `第1優先特化 (${STAT_MAP[pri].short}+${bestPrimary.points[pri]})`;
+        candidates.push({ ...bestPrimary, tag: 'primary', label });
+        seen.add(sameKey(bestPrimary));
+      }
+
+      if (sec && bestBalanced && !seen.has(sameKey(bestBalanced))) {
+        const label = `バランス重視 (${STAT_MAP[pri].short}+${bestBalanced.points[pri]} / ${STAT_MAP[sec].short}+${bestBalanced.points[sec]})`;
+        candidates.push({ ...bestBalanced, tag: 'balanced', label });
+        seen.add(sameKey(bestBalanced));
+      }
+
+      if (bestDiverse && !seen.has(sameKey(bestDiverse))) {
+        const label = `異系統重視 (${STAT_MAP[pri].short}+${bestDiverse.points[pri]} / 全能力+2)`;
+        candidates.push({ ...bestDiverse, tag: 'diverse', label });
+        seen.add(sameKey(bestDiverse));
+      }
+
+      state.candidates = candidates;
+      if (state.selectedCandidateIdx >= candidates.length) {
+        state.selectedCandidateIdx = 0;
+      }
+    }
+
+    // =========================================================================
+    // 4. ナビゲーション＆上部サマリーバー
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const views = ['setup', 'result', 'ref', 'skills'];
+      views.forEach(v => {
+        const secEl = document.getElementById(`view-${v}`);
+        const navEl = document.getElementById(`nav-${v}`);
+        if (secEl) secEl.classList.toggle('hidden', v !== tab);
+        if (navEl) {
+          navEl.classList.toggle('text-amber-400', v === tab);
+          navEl.classList.toggle('text-slate-400', v !== tab);
+        }
+      });
+
+      if (tab === 'result') renderResults();
+      if (tab === 'ref') renderGuardChecker();
+      if (tab === 'skills') renderSkills();
+      renderSummaryBar();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function handleSummaryTap() {
+      switchTab(state.activeTab === 'result' ? 'setup' : 'result');
+    }
+
+    function renderSummaryBar() {
+      const fam = FAMILY_MAP[state.targetFamily];
+      const cand = state.candidates[state.selectedCandidateIdx] || state.candidates[0];
+      if (!fam || !cand) return;
+
+      document.getElementById('sum-fam-icon').textContent = fam.icon;
+      document.getElementById('sum-fam-name').textContent = fam.name;
+      document.getElementById('sum-rank').textContent = state.rank;
+      document.getElementById('sum-plus').textContent = `+${state.plusValue}`;
+
+      const activeRec = state.activeRecipeId
+        ? state.savedRecipes.find(r => r.id === state.activeRecipeId)
+        : null;
+      const modeLabelEl = document.getElementById('sum-mode-label');
+      if (activeRec) {
+        modeLabelEl.textContent = `📁 ${activeRec.name}・${state.activeTab === 'result' ? '設定へ' : '結果へ'}`;
+        modeLabelEl.className = 'text-[10px] font-bold text-amber-300/90 truncate mt-0.5';
+      } else {
+        modeLabelEl.textContent =
+          `${state.mode === 'remake' ? '作り直し(親1固定)' : '自由配合'}・${state.activeTab === 'result' ? 'タップで設定へ' : 'タップで結果へ'}`;
+        modeLabelEl.className = 'text-[10px] text-slate-400 truncate mt-0.5';
+      }
+
+      // ヘッダー右端のマイレシピボタン件数＆アクティブ表示
+      const headerCountEl = document.getElementById('header-recipe-count');
+      const headerBtnEl = document.getElementById('header-recipe-btn');
+      if (headerCountEl) {
+        headerCountEl.textContent = `${state.savedRecipes.length}件`;
+      }
+      if (headerBtnEl) {
+        headerBtnEl.className = `shrink-0 min-w-[50px] px-2.5 py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition-all ${
+          activeRec
+            ? 'bg-amber-500/15 border-amber-400/70'
+            : 'bg-navy-800/90 border-slate-700/80'
+        }`;
+      }
+
+      const quickSaveBtn = document.getElementById('quick-save-recipe-btn');
+      if (quickSaveBtn) {
+        quickSaveBtn.textContent = activeRec ? '＋ 上書き保存' : '＋ 保存';
+        quickSaveBtn.classList.toggle('bg-amber-500', true);
+        quickSaveBtn.classList.toggle('border-amber-300', true);
+        quickSaveBtn.classList.toggle('bg-emerald-500', false);
+        quickSaveBtn.classList.toggle('border-emerald-300', false);
+      }
+
+      const pri = state.primaryStat;
+      const priPt = cand.points[pri];
+      const priPct = calcBoostPercent(priPt, state.plusValue).toFixed(1);
+
+      let statsHtml = `
+        <div class="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-400/50 text-right">
+          <div class="text-[9px] font-bold text-amber-300 leading-none">${STAT_MAP[pri].label}</div>
+          <div class="text-[11px] font-black text-white leading-tight mt-0.5">+${priPt}pt <span class="text-amber-300">(${priPct}%)</span></div>
+        </div>
+      `;
+
+      if (state.secondaryStat && state.secondaryStat !== pri) {
+        const sec = state.secondaryStat;
+        const secPt = cand.points[sec];
+        const secPct = calcBoostPercent(secPt, state.plusValue).toFixed(1);
+        statsHtml += `
+          <div class="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-right">
+            <div class="text-[9px] font-bold text-emerald-300 leading-none">${STAT_MAP[sec].label}</div>
+            <div class="text-[11px] font-black text-white leading-tight mt-0.5">+${secPt}pt <span class="text-emerald-300">(${secPct}%)</span></div>
+          </div>
+        `;
+      }
+
+      document.getElementById('sum-stats-box').innerHTML = statsHtml;
+    }
+
+    // =========================================================================
+    // 5. 配合設定タブの描画・操作
+    // =========================================================================
+    function renderSettings() {
+      // 系統グリッド
+      document.getElementById('family-grid').innerHTML = FAMILIES.map(f => {
+        const isSel = state.targetFamily === f.id;
+        return `
+          <button type="button" onclick="selectFamily('${f.id}')"
+            class="min-h-[46px] px-2.5 py-2 rounded-xl border flex items-center gap-2 transition-all active:scale-[0.97] ${
+              isSel ? f.active : 'bg-navy-900/80 border-slate-700/80 text-slate-300 hover:border-slate-500'
+            }">
+            <span class="text-lg leading-none">${f.icon}</span>
+            <div class="text-left min-w-0">
+              <div class="text-xs font-extrabold truncate">${f.name}</div>
+              <div class="text-[9px] text-slate-400 truncate">${f.stats.map(s => STAT_MAP[s].short).join('・')}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // ランクグリッド
+      const rankObj = RANK_MAP[state.rank];
+      const maxPct = calcBoostPercent(10, rankObj.maxPlus).toFixed(1);
+      document.getElementById('rank-limit-label').textContent = `上限 +${rankObj.maxPlus}（最大 +${maxPct}%）`;
+
+      document.getElementById('rank-grid').innerHTML = RANKS.map(r => {
+        const isSel = state.rank === r.id;
+        return `
+          <button type="button" onclick="selectRank('${r.id}')"
+            class="h-10 rounded-xl border text-xs font-black transition-all active:scale-[0.95] ${
+              isSel
+                ? 'bg-amber-500 border-amber-300 text-slate-950 shadow'
+                : 'bg-navy-900/80 border-slate-700 text-slate-300'
+            }">${r.id}</button>
+        `;
+      }).join('');
+
+      // プラス値スライダー
+      const slider = document.getElementById('plus-slider');
+      slider.max = rankObj.maxPlus;
+      slider.value = state.plusValue;
+      document.getElementById('plus-value-display').textContent = `+${state.plusValue}`;
+
+      // 第1優先ステータス
+      document.getElementById('primary-stat-grid').innerHTML = STATS.map(st => {
+        const isSel = state.primaryStat === st.id;
+        return `
+          <button type="button" onclick="selectPrimaryStat('${st.id}')"
+            class="h-11 rounded-xl border text-xs font-black transition-all active:scale-[0.96] ${
+              isSel
+                ? 'bg-amber-500/20 border-amber-400 text-amber-200 ring-1 ring-amber-400'
+                : 'bg-navy-900/80 border-slate-700 text-slate-300'
+            }">${st.label}</button>
+        `;
+      }).join('');
+
+      // 第2優先ステータス
+      const secItems = [{ id: null, label: 'なし' }, ...STATS];
+      document.getElementById('secondary-stat-grid').innerHTML = secItems.map(st => {
+        const isDisabled = st.id !== null && st.id === state.primaryStat;
+        const isSel = state.secondaryStat === st.id;
+        return `
+          <button type="button" ${isDisabled ? 'disabled' : `onclick="selectSecondaryStat(${st.id ? `'${st.id}'` : 'null'})"`}
+            class="h-10 rounded-xl border text-[11px] font-extrabold transition-all active:scale-[0.96] ${
+              isDisabled
+                ? 'bg-navy-950/60 border-slate-800 text-slate-600 cursor-not-allowed'
+                : isSel
+                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 ring-1 ring-emerald-400'
+                  : 'bg-navy-900/80 border-slate-700 text-slate-300'
+            }">${st.label}</button>
+        `;
+      }).join('');
+
+      // 配合モードボタン
+      const remakeBtn = document.getElementById('mode-remake-btn');
+      const freeBtn = document.getElementById('mode-free-btn');
+      const activeCls = 'bg-amber-500/20 border-amber-400 text-white ring-1 ring-amber-400';
+      const inactiveCls = 'bg-navy-900/80 border-slate-700 text-slate-300';
+      remakeBtn.className = `min-h-[54px] rounded-xl border p-2.5 text-left transition-all active:scale-[0.98] ${state.mode === 'remake' ? activeCls : inactiveCls}`;
+      freeBtn.className = `min-h-[54px] rounded-xl border p-2.5 text-left transition-all active:scale-[0.98] ${state.mode === 'free' ? activeCls : inactiveCls}`;
+    }
+
+    function selectFamily(id) {
+      state.targetFamily = id;
+      state.selectedCandidateIdx = 0;
+      recalculateAndRender();
+    }
+
+    function selectRank(id) {
+      state.rank = id;
+      state.plusValue = RANK_MAP[id].maxPlus;
+      recalculateAndRender();
+    }
+
+    function adjustPlus(delta) {
+      const maxP = RANK_MAP[state.rank].maxPlus;
+      state.plusValue = Math.max(0, Math.min(maxP, state.plusValue + delta));
+      recalculateAndRender();
+    }
+
+    function setPlusMax() {
+      state.plusValue = RANK_MAP[state.rank].maxPlus;
+      recalculateAndRender();
+    }
+
+    function onPlusSlider(val) {
+      state.plusValue = Number(val) || 0;
+      recalculateAndRender();
+    }
+
+    function selectPrimaryStat(id) {
+      state.primaryStat = id;
+      if (state.secondaryStat === id) state.secondaryStat = null;
+      state.selectedCandidateIdx = 0;
+      recalculateAndRender();
+    }
+
+    function selectSecondaryStat(id) {
+      state.secondaryStat = id;
+      state.selectedCandidateIdx = 0;
+      recalculateAndRender();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.selectedCandidateIdx = 0;
+      recalculateAndRender();
+    }
+
+    function resetSettings() {
+      state.targetFamily = 'unknown';
+      state.rank = 'X';
+      state.plusValue = 100;
+      state.primaryStat = 'atk';
+      state.secondaryStat = null;
+      state.mode = 'remake';
+      state.selectedCandidateIdx = 0;
+      state.activeRecipeId = null;
+      recalculateAndRender();
+    }
+
+    // =========================================================================
+    // 6. 家系図・結果タブの描画
+    // =========================================================================
+    function selectCandidate(idx) {
+      state.selectedCandidateIdx = idx;
+      renderSummaryBar();
+      renderResults();
+    }
+
+    function renderResults() {
+      renderSavedRecipes();
+
+      const cand = state.candidates[state.selectedCandidateIdx] || state.candidates[0];
+      if (!cand) return;
+
+      const pri = state.primaryStat;
+      const priSt = STAT_MAP[pri];
+      const priPt = cand.points[pri];
+      const priPct = calcBoostPercent(priPt, state.plusValue).toFixed(1);
+
+      // 1. 候補切り替えピル
+      document.getElementById('candidate-pills').innerHTML = state.candidates.map((c, idx) => {
+        const isSel = idx === state.selectedCandidateIdx;
+        return `
+          <button type="button" onclick="selectCandidate(${idx})"
+            class="shrink-0 px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-all active:scale-[0.97] ${
+              isSel
+                ? 'bg-amber-500 border-amber-300 text-slate-950 shadow'
+                : 'bg-navy-800 border-slate-700 text-slate-300'
+            }">${c.label}</button>
+        `;
+      }).join('');
+
+      // 2. 異系統ボーナスバナー
+      const divBanner = document.getElementById('diverse-banner');
+      if (cand.isDiverse) {
+        divBanner.className = 'rounded-2xl px-3.5 py-2.5 border bg-amber-500/15 border-amber-400/50 flex items-center justify-between gap-2';
+        divBanner.innerHTML = `
+          <span class="text-xs font-extrabold text-amber-300">✨ 異系統ボーナス発動！（全能力 +2pt）</span>
+          <span class="text-[11px] font-bold text-amber-200 shrink-0">祖父母4種</span>
+        `;
+      } else {
+        divBanner.className = 'rounded-2xl px-3.5 py-2.5 border bg-navy-800/80 border-slate-700 flex items-center justify-between gap-2';
+        divBanner.innerHTML = `
+          <span class="text-xs font-bold text-slate-300">異系統ボーナス未発動</span>
+          <span class="text-[11px] font-bold text-slate-400 shrink-0">祖父母${cand.uniqueCount}種</span>
+        `;
+      }
+
+      // 3. ポイント内訳
+      const p1Pt = FAMILY_MAP[cand.p1].stats.includes(pri) ? 2 : 0;
+      const p2Pt = FAMILY_MAP[cand.p2].stats.includes(pri) ? 2 : 0;
+      const gpPt = cand.gps.reduce((acc, g) => acc + (FAMILY_MAP[g].stats.includes(pri) ? 1 : 0), 0);
+      const divPt = cand.isDiverse ? 2 : 0;
+
+      document.getElementById('point-breakdown-box').innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-amber-400">${priSt.label} の獲得ポイント内訳</span>
+          <span class="text-xs font-black text-white">${priPt}pt <span class="text-amber-300">(+${priPct}%)</span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+          <span class="px-2 py-1 rounded-lg bg-navy-900 border border-slate-700 ${p1Pt ? 'text-amber-300' : 'text-slate-500'}">親1 +${p1Pt}</span>
+          <span class="text-slate-500">+</span>
+          <span class="px-2 py-1 rounded-lg bg-navy-900 border border-slate-700 ${p2Pt ? 'text-amber-300' : 'text-slate-500'}">親2 +${p2Pt}</span>
+          <span class="text-slate-500">+</span>
+          <span class="px-2 py-1 rounded-lg bg-navy-900 border border-slate-700 ${gpPt ? 'text-sky-300' : 'text-slate-500'}">祖父母 +${gpPt}</span>
+          <span class="text-slate-500">+</span>
+          <span class="px-2 py-1 rounded-lg bg-navy-900 border border-slate-700 ${divPt ? 'text-emerald-300' : 'text-slate-500'}">異系統 +${divPt}</span>
+          <span class="text-slate-300 font-black ml-0.5">= ${priPt}pt</span>
+        </div>
+      `;
+
+      // 4. 上限注釈（作り直し配合で親1にボーナスがない場合）
+      const noticeEl = document.getElementById('result-notice');
+      if (state.mode === 'remake' && !FAMILY_MAP[state.targetFamily].stats.includes(pri)) {
+        noticeEl.classList.remove('hidden');
+        noticeEl.innerHTML = `
+          <div>💡 <strong>${FAMILY_MAP[state.targetFamily].name}</strong>は「${priSt.label}」にボーナスを持たないため、作り直し配合（親1固定）では最大 <strong>8pt（+${calcBoostPercent(8, state.plusValue).toFixed(1)}%）</strong> になります。</div>
+          <button type="button" onclick="setMode('free')"
+            class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-black active:scale-[0.96]">
+            自由配合（最大10pt）に切り替える
+          </button>
+        `;
+      } else {
+        noticeEl.classList.add('hidden');
+        noticeEl.innerHTML = '';
+      }
+
+      // 5. 家系図の目標スキル＆カード描画
+      renderGoalSkillsSection();
+      renderTreeCardsOnly();
+
+      // 6. 全6ステータス上昇率グラフ
+      document.getElementById('total-pt-badge').textContent = `合計 ${cand.totalPoints}pt`;
+      document.getElementById('stats-result-list').innerHTML = STATS.map(st => {
+        const pt = cand.points[st.id];
+        const pct = calcBoostPercent(pt, state.plusValue).toFixed(1);
+        const widthPct = Math.min(100, (pt / 10) * 100);
+        const isPri = st.id === pri;
+        const isSec = st.id === state.secondaryStat;
+
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold ${isPri ? 'text-amber-300' : isSec ? 'text-emerald-300' : 'text-slate-200'}">${st.label}</span>
+                ${isPri ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">第1</span>' : ''}
+                ${isSec ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950">第2</span>' : ''}
+              </div>
+              <span class="font-black ${isPri ? 'text-amber-300' : isSec ? 'text-emerald-300' : 'text-slate-300'}">${pt}pt <span class="text-[11px] font-bold text-slate-400">(+${pct}%)</span></span>
+            </div>
+            <div class="h-2 rounded-full bg-navy-950 overflow-hidden border border-slate-800">
+              <div class="h-full rounded-full transition-all ${
+                isPri ? 'bg-gradient-to-r from-amber-500 to-yellow-300'
+                : isSec ? 'bg-gradient-to-r from-emerald-500 to-teal-300'
+                : 'bg-sky-500/70'
+              }" style="width: ${widthPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 7. 基礎上限値シミュレーター
+      renderBaseStatSimulator(cand);
+    }
+
+    // =========================================================================
+    // 7. 最終目標スキル＆家系図カード描画
+    // =========================================================================
+    function renderGoalSkillsSection() {
+      // 最終目標スキルは誕生モンスターのモーダルで編集する
+      if (!document.getElementById('goal-skills-inputs')) return;
+      const inputsEl = document.getElementById('goal-skills-inputs');
+      if (inputsEl && inputsEl.children.length === 0) {
+        inputsEl.className = 'space-y-1.5';
+        inputsEl.innerHTML = [0, 1, 2].map(i => `
+          <div class="flex items-center gap-1.5">
+            <input id="goal-skill-input-${i}" type="text" maxlength="24"
+              placeholder="目標スキル${i + 1}（手入力または「選ぶ」）"
+              oninput="onGoalSkillInput(${i}, this.value)"
+              class="flex-1 h-9 px-2.5 rounded-lg bg-navy-950 border border-slate-700 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <button type="button" onclick="openSkillPicker('goal', ${i})"
+              class="h-9 px-2.5 rounded-lg bg-navy-800 border border-slate-600 text-[11px] font-extrabold text-amber-300 active:scale-[0.95] shrink-0">選ぶ</button>
+          </div>
+        `).join('');
+      }
+      [0, 1, 2].forEach(i => {
+        const el = document.getElementById(`goal-skill-input-${i}`);
+        if (el && document.activeElement !== el) {
+          el.value = state.goalSkills[i] || '';
+        }
+      });
+
+      const activeGoals = state.goalSkills.map(s => (s || '').trim()).filter(Boolean);
+      const progEl = document.getElementById('goal-skills-progress');
+      const statusEl = document.getElementById('goal-skills-status');
+
+      if (activeGoals.length === 0) {
+        progEl.textContent = '未設定';
+        progEl.className = 'text-[10px] font-bold text-slate-400';
+        statusEl.innerHTML = '';
+        return;
+      }
+
+      const nodeKeys = ['p1', 'p2', 'gp0', 'gp1', 'gp2', 'gp3'];
+      let matchedCount = 0;
+
+      statusEl.innerHTML = activeGoals.map(goal => {
+        const holders = [];
+        nodeKeys.forEach(k => {
+          const memo = state.nodeMemos[k];
+          if (memo && Array.isArray(memo.skills)) {
+            const has = memo.skills.some(sk => (sk || '').trim() === goal);
+            if (has) holders.push(NODE_ROLE_LABELS[k]);
+          }
+        });
+        if (holders.length > 0) matchedCount++;
+
+        return holders.length > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-extrabold text-emerald-300">✓ ${escapeHtml(goal)} (${holders.join('・')})</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-navy-950 border border-slate-700 text-[10px] font-bold text-slate-400">未確保: ${escapeHtml(goal)}</span>`;
+      }).join('');
+
+      progEl.textContent = `確保 ${matchedCount}/${activeGoals.length}`;
+      progEl.className = `text-[10px] font-black ${matchedCount === activeGoals.length ? 'text-emerald-300' : 'text-amber-300'}`;
+    }
+
+    function onGoalSkillInput(idx, val) {
+      state.goalSkills[idx] = val;
+      syncActiveRecipeProgress();
+      renderGoalSkillsSection();
+      renderTreeCardsOnly();
+    }
+
+    function renderTreeCardsOnly() {
+      const cand = state.candidates[state.selectedCandidateIdx] || state.candidates[0];
+      if (!cand) return;
+
+      const pri = state.primaryStat;
+      const nodeKeys = ['p1', 'p2', 'gp0', 'gp1', 'gp2', 'gp3'];
+      const checkedCount = nodeKeys.filter(k => state.checkedNodes[k]).length;
+      const badgeEl = document.getElementById('tree-progress-badge');
+      if (badgeEl) {
+        badgeEl.textContent = `準備 ${checkedCount}/6`;
+        badgeEl.className = `text-[10px] font-black px-2 py-0.5 rounded-full border ${
+          checkedCount === 6
+            ? 'bg-emerald-500 text-slate-950 border-emerald-300'
+            : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+        }`;
+      }
+
+      // 誕生モンスター
+      const childFam = FAMILY_MAP[state.targetFamily];
+      const childMemo = state.nodeMemos.child || { name: '', skills: [] };
+      const childSkills = (childMemo.skills || []).map(s => (s || '').trim()).filter(Boolean);
+      document.getElementById('tree-child').innerHTML = `
+        <button type="button" onclick="openNodeMemoModal('child')"
+          class="w-full max-w-[260px] rounded-2xl border-2 border-amber-400/80 bg-gradient-to-b from-amber-500/20 to-navy-900 px-3.5 py-2.5 text-center shadow gold-glow active:scale-[0.98] transition-transform">
+          <div class="text-[10px] font-extrabold text-amber-300">誕生モンスター</div>
+          <div class="flex items-center justify-center gap-1.5 mt-0.5">
+            <span class="text-lg leading-none">${childFam.icon}</span>
+            <span class="text-sm font-black text-white">${childFam.name}</span>
+            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">${state.rank}+${state.plusValue}</span>
+          </div>
+          ${childMemo.name ? `<div class="text-[10px] font-extrabold text-amber-200 bg-navy-950/70 rounded-lg px-2 py-0.5 mt-1 truncate">📝 ${escapeHtml(childMemo.name)}</div>` : ''}
+          ${childSkills.length > 0 ? `
+            <div class="flex flex-wrap gap-1 justify-center mt-1.5">
+              ${childSkills.map(sk => `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-[9px] font-bold text-emerald-200">${escapeHtml(sk)}</span>`).join('')}
+            </div>
+          ` : ''}
+        </button>
+      `;
+
+      const activeGoals = new Set(state.goalSkills.map(s => (s || '').trim()).filter(Boolean));
+
+      // 両親2列
+      const parents = [
+        { key: 'p1', famId: cand.p1, role: state.mode === 'remake' ? '親1 (固定)' : '親1' },
+        { key: 'p2', famId: cand.p2, role: '親2' },
+      ];
+
+      document.getElementById('tree-parents').innerHTML = parents.map(p => {
+        const fam = FAMILY_MAP[p.famId];
+        const pt = fam.stats.includes(pri) ? 2 : 0;
+        const checked = !!state.checkedNodes[p.key];
+        const memo = state.nodeMemos[p.key] || { name: '', skills: [] };
+        const skills = (memo.skills || []).map(s => (s || '').trim()).filter(Boolean);
+
+        return `
+          <button type="button" onclick="openNodeMemoModal('${p.key}')"
+            class="w-full rounded-2xl border p-2.5 text-left transition-all active:scale-[0.98] space-y-1.5 ${
+              checked
+                ? 'bg-emerald-500/15 border-emerald-400/80 ring-1 ring-emerald-400/50'
+                : `${fam.bg} ${fam.border}`
+            }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold text-slate-300">${p.role}</span>
+              ${checked
+                ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 text-[10px] font-black">✓ OK</span>'
+                : `<span class="px-1.5 py-0.5 rounded text-[10px] font-black ${pt ? 'bg-amber-500 text-slate-950' : 'bg-navy-900 text-slate-500'}">+${pt}pt</span>`
+              }
+            </div>
+            <div class="text-center py-0.5">
+              <div class="text-xl leading-none">${fam.icon}</div>
+              <div class="text-xs font-black text-white mt-1">${fam.short}</div>
+              <div class="text-[10px] text-slate-300">${fam.stats.map(s => STAT_MAP[s].short).join('・')}</div>
+            </div>
+            ${memo.name ? `<div class="text-[10px] font-extrabold text-amber-200 bg-navy-950/70 rounded-lg px-2 py-0.5 truncate text-center">📝 ${escapeHtml(memo.name)}</div>` : ''}
+            ${skills.length > 0 ? `
+              <div class="flex flex-wrap gap-1 justify-center">
+                ${skills.map(sk => `
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold truncate max-w-full ${
+                    activeGoals.has(sk)
+                      ? 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-200'
+                      : 'bg-navy-950/80 border border-slate-700 text-slate-300'
+                  }">${escapeHtml(sk)}</span>
+                `).join('')}
+              </div>
+            ` : ''}
+          </button>
+        `;
+      }).join('');
+
+      // 祖父母4列
+      document.getElementById('tree-grandparents').innerHTML = cand.gps.map((famId, idx) => {
+        const key = `gp${idx}`;
+        const fam = FAMILY_MAP[famId];
+        const pt = fam.stats.includes(pri) ? 1 : 0;
+        const checked = !!state.checkedNodes[key];
+        const memo = state.nodeMemos[key] || { name: '', skills: [] };
+        const skills = (memo.skills || []).map(s => (s || '').trim()).filter(Boolean);
+        const hasGoalMatch = skills.some(sk => activeGoals.has(sk));
+
+        return `
+          <button type="button" onclick="openNodeMemoModal('${key}')"
+            class="w-full rounded-xl border px-1.5 py-2 flex flex-col items-center justify-between gap-1 text-center transition-all active:scale-[0.96] ${
+              checked
+                ? 'bg-emerald-500/15 border-emerald-400/80 ring-1 ring-emerald-400/50'
+                : `${fam.bg} ${fam.border}`
+            }">
+            <span class="text-[9px] font-bold text-slate-300">祖${idx + 1}</span>
+            <span class="text-lg leading-none">${fam.icon}</span>
+            <span class="text-[10px] font-black text-white leading-tight truncate w-full">${fam.short}</span>
+            ${memo.name ? `<span class="text-[9px] font-bold text-amber-200 bg-navy-950/75 rounded px-1 py-0.5 truncate w-full">${escapeHtml(memo.name)}</span>` : ''}
+            ${skills.length > 0 ? `
+              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${
+                hasGoalMatch
+                  ? 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-200'
+                  : 'bg-navy-950/80 border border-slate-700 text-slate-300'
+              }">スキル${skills.length}</span>
+            ` : ''}
+            ${checked
+              ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 text-[9px] font-black mt-0.5">✓ OK</span>'
+              : `<span class="px-1.5 py-0.5 rounded text-[9px] font-black mt-0.5 ${pt ? 'bg-amber-500 text-slate-950' : 'bg-navy-900 text-slate-500'}">+${pt}</span>`
+            }
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderBaseStatSimulator(cand) {
+      const container = document.getElementById('base-stat-sim-container');
+      if (!container || !cand) return;
+
+      const targetStats = [state.primaryStat];
+      if (state.secondaryStat && state.secondaryStat !== state.primaryStat) {
+        targetStats.push(state.secondaryStat);
+      }
+
+      container.innerHTML = targetStats.map((statId, idx) => {
+        const st = STAT_MAP[statId];
+        const pt = cand.points[statId];
+        const pct = calcBoostPercent(pt, state.plusValue);
+        const baseVal = state.baseInputs[statId] || 0;
+        const finalVal = Math.floor(baseVal * (1 + pct / 100));
+        const diffVal = finalVal - baseVal;
+        const isPri = idx === 0;
+
+        return `
+          <div class="rounded-xl bg-navy-900/80 border ${isPri ? 'border-amber-400/40' : 'border-emerald-400/40'} p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${isPri ? 'bg-amber-500 text-slate-950' : 'bg-emerald-500 text-slate-950'}">${isPri ? '第1' : '第2'}</span>
+                <span class="text-xs font-extrabold text-white">${st.label}</span>
+                <span class="text-[11px] font-bold ${isPri ? 'text-amber-300' : 'text-emerald-300'}">(+${pct.toFixed(1)}%)</span>
+              </div>
+              <div class="text-right">
+                <span class="text-sm font-black text-white">${finalVal}</span>
+                <span class="text-[11px] font-bold text-emerald-300 ml-1">(+${diffVal})</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input type="number" min="0" max="9999" inputmode="numeric" value="${baseVal}"
+                onchange="updateBaseInput('${statId}', this.value)"
+                class="w-24 h-9 px-2.5 rounded-lg bg-navy-950 border border-slate-700 text-xs font-black text-white text-center focus:outline-none focus:border-amber-400" />
+              <div class="flex-1 grid grid-cols-4 gap-1">
+                ${PRESETS.map(p => `
+                  <button type="button" onclick="updateBaseInput('${statId}', ${p})"
+                    class="h-9 rounded-lg border text-[11px] font-extrabold active:scale-[0.95] ${
+                      baseVal === p
+                        ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                        : 'bg-navy-950 border-slate-700 text-slate-300'
+                    }">${p}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateBaseInput(statId, val) {
+      const num = Math.max(0, Math.min(9999, parseInt(val, 10) || 0));
+      state.baseInputs[statId] = num;
+      const cand = state.candidates[state.selectedCandidateIdx] || state.candidates[0];
+      renderBaseStatSimulator(cand);
+    }
+
+    // =========================================================================
+    // 8. 家系図ノード メモ編集モーダル
+    // =========================================================================
+    function getNodeFamilyId(nodeKey) {
+      const cand = state.candidates[state.selectedCandidateIdx] || state.candidates[0];
+      if (!cand) return 'unknown';
+      if (nodeKey === 'child') return state.targetFamily;
+      if (nodeKey === 'p1') return cand.p1;
+      if (nodeKey === 'p2') return cand.p2;
+      const idx = parseInt(nodeKey.replace('gp', ''), 10);
+      return cand.gps[idx] || 'unknown';
+    }
+
+    function openNodeMemoModal(nodeKey) {
+      state.editingNodeKey = nodeKey;
+      const fam = FAMILY_MAP[getNodeFamilyId(nodeKey)];
+      const memo = state.nodeMemos[nodeKey] || { name: '', skills: ['', '', ''] };
+      const isChild = nodeKey === 'child';
+
+      document.getElementById('modal-node-icon').textContent = fam.icon;
+      document.getElementById('modal-node-title').textContent = `${NODE_ROLE_LABELS[nodeKey]}・${fam.name}`;
+      document.getElementById('modal-node-subtitle').textContent = isChild
+        ? 'モンスター名と最終目標スキルをメモ'
+        : '手持ちモンスターと所持スキルをメモ';
+      document.getElementById('modal-monster-name').value = memo.name || '';
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`modal-skill-${i}`).value = (memo.skills && memo.skills[i]) || '';
+      }
+
+      const checkBtn = document.getElementById('modal-node-check-btn');
+      checkBtn.classList.toggle('hidden', isChild);
+      document.getElementById('modal-skill-label').textContent = isChild
+        ? '最終目標スキル（最大3つ）'
+        : '所持スキル（最大3つ）';
+
+      // 親・祖父母では最終目標スキルからワンタップ追加
+      const activeGoals = state.goalSkills.map(s => (s || '').trim()).filter(Boolean);
+      const quickBox = document.getElementById('modal-goal-quick-add');
+      const quickBtns = document.getElementById('modal-goal-quick-btns');
+      if (!isChild && activeGoals.length > 0) {
+        quickBox.classList.remove('hidden');
+        quickBtns.innerHTML = activeGoals.map(g => `
+          <button type="button" onclick="quickAddGoalSkill('${escapeHtml(g).replace(/'/g, "\\'")}')"
+            class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/50 text-[10px] font-extrabold text-amber-200 active:scale-[0.95]">
+            ＋ ${escapeHtml(g)}
+          </button>
+        `).join('');
+      } else {
+        quickBox.classList.add('hidden');
+        quickBtns.innerHTML = '';
+      }
+
+      if (!isChild) updateModalCheckButton();
+      document.getElementById('node-memo-modal').classList.remove('hidden');
+    }
+
+    function closeNodeMemoModal() {
+      state.editingNodeKey = null;
+      document.getElementById('node-memo-modal').classList.add('hidden');
+    }
+
+    function updateModalCheckButton() {
+      const btn = document.getElementById('modal-node-check-btn');
+      const checked = !!state.checkedNodes[state.editingNodeKey];
+      if (checked) {
+        btn.className = 'w-full h-11 rounded-xl border bg-emerald-500/20 border-emerald-400 text-emerald-200 font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98]';
+        btn.innerHTML = '<span>✓</span><span>準備OK（タップで解除）</span>';
+      } else {
+        btn.className = 'w-full h-11 rounded-xl border bg-navy-800 border-slate-700 text-slate-300 font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98]';
+        btn.innerHTML = '<span>○</span><span>準備OKにチェックする</span>';
+      }
+    }
+
+    function toggleModalNodeCheck() {
+      if (!state.editingNodeKey) return;
+      state.checkedNodes[state.editingNodeKey] = !state.checkedNodes[state.editingNodeKey];
+      updateModalCheckButton();
+      syncActiveRecipeProgress();
+      renderTreeCardsOnly();
+    }
+
+    function onModalMemoInput() {
+      if (!state.editingNodeKey) return;
+      state.nodeMemos[state.editingNodeKey] = {
+        name: document.getElementById('modal-monster-name').value,
+        skills: [
+          document.getElementById('modal-skill-0').value,
+          document.getElementById('modal-skill-1').value,
+          document.getElementById('modal-skill-2').value,
+        ],
+      };
+      if (state.editingNodeKey === 'child') {
+        state.goalSkills = [0, 1, 2].map(i =>
+          (document.getElementById(`modal-skill-${i}`).value || '').trim()
+        );
+      }
+      syncActiveRecipeProgress();
+      renderGoalSkillsSection();
+      renderTreeCardsOnly();
+    }
+
+    function quickAddGoalSkill(skillName) {
+      if (!state.editingNodeKey) return;
+      const inputs = [0, 1, 2].map(i => document.getElementById(`modal-skill-${i}`));
+      if (inputs.some(el => el.value.trim() === skillName)) return;
+      const emptyEl = inputs.find(el => !el.value.trim()) || inputs[2];
+      emptyEl.value = skillName;
+      onModalMemoInput();
+    }
+
+    function clearModalNodeMemo() {
+      if (!state.editingNodeKey) return;
+      if (state.editingNodeKey !== 'child') {
+        delete state.checkedNodes[state.editingNodeKey];
+      }
+      delete state.nodeMemos[state.editingNodeKey];
+      document.getElementById('modal-monster-name').value = '';
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`modal-skill-${i}`).value = '';
+      }
+      if (state.editingNodeKey === 'child') {
+        state.goalSkills = ['', '', ''];
+      }
+      if (state.editingNodeKey === 'child') {
+        document.getElementById('modal-node-check-btn').classList.add('hidden');
+      } else {
+        updateModalCheckButton();
+      }
+      syncActiveRecipeProgress();
+      renderGoalSkillsSection();
+      renderTreeCardsOnly();
+    }
+
+    function clearNodeChecks() {
+      state.checkedNodes = {};
+      state.nodeMemos = {};
+      state.goalSkills = ['', '', ''];
+      state.activeRecipeId = null;
+      [0, 1, 2].forEach(i => {
+        const el = document.getElementById(`goal-skill-input-${i}`);
+        if (el) el.value = '';
+      });
+      syncActiveRecipeProgress();
+      renderGoalSkillsSection();
+      renderTreeCardsOnly();
+      renderSummaryBar();
+      renderSavedRecipes();
+
+      const btn = document.getElementById('clear-memos-btn');
+      if (btn) {
+        btn.textContent = '✓ 初期化しました';
+        btn.classList.add('text-emerald-300', 'border-emerald-400/60');
+        setTimeout(() => {
+          btn.textContent = 'メモ・チェック初期化';
+          btn.classList.remove('text-emerald-300', 'border-emerald-400/60');
+        }, 1500);
+      }
+    }
+
+    // =========================================================================
+    // 9. マイレシピ保存（localStorage）
+    // =========================================================================
+    function loadRecipesFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RECIPES);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.savedRecipes = parsed;
+        }
+      } catch (e) {
+        state.savedRecipes = [];
+      }
+    }
+
+    function persistRecipesToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_RECIPES, JSON.stringify(state.savedRecipes));
+      } catch (e) {
+        // プライベートブラウジング等の保存不可環境は無視
+      }
+    }
+
+    function openRecipeModal() {
+      renderSavedRecipes();
+      document.getElementById('recipe-modal').classList.remove('hidden');
+    }
+
+    function closeRecipeModal() {
+      document.getElementById('recipe-modal').classList.add('hidden');
+    }
+
+    function saveCurrentRecipe(useDefaultName = false) {
+      const input = document.getElementById('recipe-name-input');
+      const fam = FAMILY_MAP[state.targetFamily];
+      const defaultName = `${fam.short} (${STAT_MAP[state.primaryStat].short})`;
+      const childMemoName = (state.nodeMemos.child && state.nodeMemos.child.name || '').trim();
+      const name = useDefaultName
+        ? (childMemoName || defaultName)
+        : ((input.value || '').trim() || childMemoName || defaultName);
+
+      const snapshot = {
+        targetFamily: state.targetFamily,
+        rank: state.rank,
+        plusValue: state.plusValue,
+        primaryStat: state.primaryStat,
+        secondaryStat: state.secondaryStat,
+        mode: state.mode,
+        selectedCandidateIdx: state.selectedCandidateIdx,
+        checkedNodes: JSON.parse(JSON.stringify(state.checkedNodes)),
+        nodeMemos: JSON.parse(JSON.stringify(state.nodeMemos)),
+        goalSkills: [...state.goalSkills],
+      };
+
+      const activeRecipe = state.activeRecipeId
+        ? state.savedRecipes.find(r => r.id === state.activeRecipeId)
+        : null;
+
+      if (activeRecipe) {
+        Object.assign(activeRecipe, snapshot);
+        activeRecipe.name = name;
+      } else {
+        const recipe = {
+          id: 'rec_' + Date.now(),
+          name,
+          ...snapshot,
+        };
+        state.savedRecipes.unshift(recipe);
+        state.activeRecipeId = recipe.id;
+      }
+      persistRecipesToStorage();
+      if (input) input.value = '';
+      renderSavedRecipes();
+      renderSummaryBar();
+
+      if (useDefaultName) {
+        const saveBtn = document.getElementById('quick-save-recipe-btn');
+        if (saveBtn) {
+          saveBtn.textContent = activeRecipe ? '✓ 上書き保存' : '✓ 保存';
+          saveBtn.classList.add('bg-emerald-500', 'border-emerald-300');
+          saveBtn.classList.remove('bg-amber-500', 'border-amber-300');
+          setTimeout(() => {
+            saveBtn.textContent = state.activeRecipeId ? '＋ 上書き保存' : '＋ 保存';
+            saveBtn.classList.remove('bg-emerald-500', 'border-emerald-300');
+            saveBtn.classList.add('bg-amber-500', 'border-amber-300');
+          }, 1500);
+        }
+      }
+    }
+
+    function loadRecipe(id) {
+      const rec = state.savedRecipes.find(r => r.id === id);
+      if (!rec) return;
+      if (state.activeRecipeId === id) {
+        state.activeRecipeId = null;
+        recalculateAndRender();
+        renderSummaryBar();
+        renderSavedRecipes();
+        closeRecipeModal();
+        return;
+      }
+      state.targetFamily = rec.targetFamily;
+      state.rank = rec.rank;
+      state.plusValue = rec.plusValue;
+      state.primaryStat = rec.primaryStat;
+      state.secondaryStat = rec.secondaryStat;
+      state.mode = rec.mode;
+      state.selectedCandidateIdx = rec.selectedCandidateIdx || 0;
+      state.checkedNodes = JSON.parse(JSON.stringify(rec.checkedNodes || {}));
+      state.nodeMemos = JSON.parse(JSON.stringify(rec.nodeMemos || {}));
+      state.goalSkills = Array.isArray(rec.goalSkills) ? [...rec.goalSkills, '', '', ''].slice(0, 3) : ['', '', ''];
+      if (!state.nodeMemos.child && state.goalSkills.some(skill => skill)) {
+        state.nodeMemos.child = { name: '', skills: [...state.goalSkills] };
+      } else if (state.nodeMemos.child) {
+        const childSkills = (state.nodeMemos.child.skills || []).map(skill => (skill || '').trim());
+        state.goalSkills = [...childSkills, '', '', ''].slice(0, 3);
+      }
+      state.activeRecipeId = rec.id;
+      recalculateAndRender();
+      closeRecipeModal();
+      if (state.activeTab !== 'setup' && state.activeTab !== 'result') {
+        switchTab('result');
+      }
+    }
+
+    function deleteRecipe(id, event) {
+      if (event) event.stopPropagation();
+      state.savedRecipes = state.savedRecipes.filter(r => r.id !== id);
+      if (state.activeRecipeId === id) state.activeRecipeId = null;
+      persistRecipesToStorage();
+      renderSavedRecipes();
+      renderSummaryBar();
+    }
+
+    function syncActiveRecipeProgress() {
+      if (!state.activeRecipeId) return;
+      const rec = state.savedRecipes.find(r => r.id === state.activeRecipeId);
+      if (!rec) return;
+      rec.targetFamily = state.targetFamily;
+      rec.rank = state.rank;
+      rec.plusValue = state.plusValue;
+      rec.primaryStat = state.primaryStat;
+      rec.secondaryStat = state.secondaryStat;
+      rec.mode = state.mode;
+      rec.selectedCandidateIdx = state.selectedCandidateIdx;
+      rec.checkedNodes = JSON.parse(JSON.stringify(state.checkedNodes));
+      rec.nodeMemos = JSON.parse(JSON.stringify(state.nodeMemos));
+      rec.goalSkills = [...state.goalSkills];
+      persistRecipesToStorage();
+      renderSavedRecipes();
+    }
+
+    function renderSavedRecipes() {
+      const countEl = document.getElementById('recipe-modal-count');
+      const headerCountEl = document.getElementById('header-recipe-count');
+      const listEl = document.getElementById('saved-recipes-list');
+      const saveBtn = document.getElementById('recipe-save-btn');
+      if (countEl) countEl.textContent = `${state.savedRecipes.length}件`;
+      if (headerCountEl) headerCountEl.textContent = `${state.savedRecipes.length}件`;
+      if (saveBtn) saveBtn.textContent = state.activeRecipeId ? '✓ 上書き保存' : '＋ 保存';
+      if (!listEl) return;
+
+      if (state.savedRecipes.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-navy-950/70 border border-slate-800 p-5 text-center space-y-1">
+            <div class="text-xs font-bold text-slate-400">まだ保存されたマイレシピはありません</div>
+            <div class="text-[10px] text-slate-500">上の入力欄から現在の配合とメモを保存できます</div>
+          </div>
+        `;
+        return;
+      }
+
+      const nodeKeys = ['p1', 'p2', 'gp0', 'gp1', 'gp2', 'gp3'];
+      listEl.innerHTML = state.savedRecipes.map(rec => {
+        const fam = FAMILY_MAP[rec.targetFamily] || FAMILIES[0];
+        const isActive = rec.id === state.activeRecipeId;
+        const done = nodeKeys.filter(k => rec.checkedNodes && rec.checkedNodes[k]).length;
+        const goals = Array.isArray(rec.goalSkills) ? rec.goalSkills.map(s => (s || '').trim()).filter(Boolean) : [];
+        const secLabel = rec.secondaryStat && STAT_MAP[rec.secondaryStat] ? ` / ${STAT_MAP[rec.secondaryStat].short}` : '';
+
+        return `
+          <div onclick="loadRecipe('${rec.id}')"
+            class="w-full rounded-2xl border p-3 cursor-pointer transition-all active:scale-[0.98] ${
+              isActive
+                ? 'bg-amber-500/15 border-amber-400 ring-1 ring-amber-400/50'
+                : 'bg-navy-800/80 border-slate-700/80 hover:border-slate-500'
+            }">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg leading-none shrink-0">${fam.icon}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-black text-white break-all">${escapeHtml(rec.name)}</span>
+                    ${isActive ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[9px] font-black shrink-0">編集中</span>' : ''}
+                  </div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">
+                    ${fam.short}・${rec.rank}+${rec.plusValue}・${STAT_MAP[rec.primaryStat].short}${secLabel}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black border ${
+                  done === 6
+                    ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
+                    : 'bg-navy-950 border-slate-700 text-amber-300'
+                }">準備 ${done}/6</span>
+                <button type="button" onclick="deleteRecipe('${rec.id}', event)"
+                  aria-label="削除"
+                  class="w-7 h-7 rounded-lg bg-navy-950/80 border border-slate-700 text-[11px] text-slate-400 hover:text-red-400 flex items-center justify-center">✕</button>
+              </div>
+            </div>
+            ${goals.length > 0 ? `
+              <div class="flex flex-wrap gap-1 mt-2 pt-1.5 border-t border-slate-700/50">
+                ${goals.map(g => `<span class="px-1.5 py-0.5 rounded bg-navy-950/80 border border-slate-700 text-[9px] font-bold text-slate-300">🎯 ${escapeHtml(g)}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. 耐性カバータブ（ガードSP 耐性カバー早見チェッカー）
+    // =========================================================================
+    function toggleGuardSelection(id) {
+      const idx = state.selectedGuardIds.indexOf(id);
+      if (idx >= 0) {
+        state.selectedGuardIds.splice(idx, 1);
+      } else {
+        state.selectedGuardIds.push(id);
+      }
+      renderGuardChecker();
+      if (state.activeTab === 'skills') renderSkills();
+    }
+
+    function clearGuardChecker() {
+      state.selectedGuardIds = [];
+      renderGuardChecker();
+      if (state.activeTab === 'skills') renderSkills();
+    }
+
+    function renderGuardChecker() {
+      const guardSkills = SKILLS_DATA.filter(s => s.category === 'guard');
+      const selected = guardSkills.filter(s => state.selectedGuardIds.includes(s.id));
+
+      document.getElementById('guard-checker-count').textContent = `${selected.length}個選択`;
+
+      // 選択チップ（9種）
+      document.getElementById('guard-checker-chips').innerHTML = guardSkills.map(g => {
+        const isSel = state.selectedGuardIds.includes(g.id);
+        const shortName = g.name.replace('ガードSP', '');
+        return `
+          <button type="button" onclick="toggleGuardSelection('${g.id}')"
+            class="min-h-[42px] px-2 py-1.5 rounded-xl border text-left transition-all active:scale-[0.96] ${
+              isSel
+                ? 'bg-emerald-500/20 border-emerald-400 text-white ring-1 ring-emerald-400'
+                : 'bg-navy-900/80 border-slate-700 text-slate-300'
+            }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-black truncate">${shortName}</span>
+              ${g.isCoop ? '<span class="text-[9px] text-purple-300 shrink-0">🌐</span>' : ''}
+            </div>
+            <div class="text-[9px] ${isSel ? 'text-emerald-300' : 'text-slate-500'}">${isSel ? '✓ 選択中' : 'ガードSP'}</div>
+          </button>
+        `;
+      }).join('');
+
+      // 耐性カウント集計
+      const resistCounts = {};
+      selected.forEach(g => {
+        g.skills.forEach(sk => {
+          resistCounts[sk.name] = (resistCounts[sk.name] || 0) + 1;
+        });
+      });
+
+      const renderResistGrid = (title, list) => {
+        const covered = list.filter(r => resistCounts[r.key] > 0).length;
+        return `
+          <div class="rounded-xl bg-navy-900/80 border border-slate-700/70 p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-200">${title}</span>
+              <span class="text-[10px] font-black ${covered === list.length ? 'text-emerald-300' : 'text-amber-300'}">${covered}/${list.length} カバー</span>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+              ${list.map(r => {
+                const cnt = resistCounts[r.key] || 0;
+                const bonus = cnt * 25;
+                const cls = cnt >= 2
+                  ? 'bg-amber-500/20 border-amber-400/70 text-amber-200'
+                  : cnt === 1
+                    ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+                    : 'bg-navy-950/70 border-slate-800 text-slate-500';
+                return `
+                  <div class="rounded-lg border px-2 py-1.5 flex items-center justify-between gap-1 ${cls}">
+                    <span class="text-[10px] font-extrabold truncate">${r.label}</span>
+                    <span class="text-[10px] font-black shrink-0">${cnt > 0 ? `+${bonus}` : '−'}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById('guard-checker-result').innerHTML =
+        renderResistGrid('属性耐性（全9種）', ELEMENT_RESISTS) +
+        renderResistGrid('状態異常耐性（全10種）', STATUS_RESISTS);
+
+      // 選択中ガードSPのレシピまとめ
+      const recBox = document.getElementById('guard-selected-recipes');
+      if (selected.length === 0) {
+        recBox.classList.add('hidden');
+        recBox.innerHTML = '';
+      } else {
+        recBox.classList.remove('hidden');
+        recBox.innerHTML = `
+          <div class="text-xs font-extrabold text-amber-400">選択中ガードSPの入手・組み合わせ</div>
+          <div class="space-y-2">
+            ${selected.map(g => `
+              <button type="button" onclick="jumpToSkill('${g.name}')"
+                class="w-full text-left rounded-xl bg-navy-900/90 border border-slate-700 p-2.5 active:scale-[0.98] transition-transform">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-black text-white">${g.name}</span>
+                  <span class="text-[10px] font-bold text-amber-300">詳細を見る →</span>
+                </div>
+                <div class="text-[11px] text-slate-300 mt-0.5">${g.recipe}</div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 11. スキルタブ（検索・カテゴリ・共闘早見図・アコーディオン）
+    // =========================================================================
+    function onSkillSearchInput(val) {
+      state.skillQuery = val;
+      document.getElementById('skill-search-clear').classList.toggle('hidden', !val);
+      renderSkills();
+    }
+
+    function clearSkillSearch() {
+      state.skillQuery = '';
+      document.getElementById('skill-search-input').value = '';
+      document.getElementById('skill-search-clear').classList.add('hidden');
+      renderSkills();
+    }
+
+    function selectSkillCategory(cat) {
+      state.skillCategory = cat;
+      renderSkills();
+    }
+
+    function toggleSkillCard(id) {
+      if (state.expandedSkills.has(id)) {
+        state.expandedSkills.delete(id);
+      } else {
+        state.expandedSkills.add(id);
+      }
+      renderSkills();
+    }
+
+    function toggleCoopTree() {
+      state.coopTreeOpen = !state.coopTreeOpen;
+      document.getElementById('coop-tree-body').classList.toggle('hidden', !state.coopTreeOpen);
+      document.getElementById('coop-tree-arrow').textContent = state.coopTreeOpen ? '▼' : '▶';
+    }
+
+    function jumpToSkill(name) {
+      const target = SKILLS_DATA.find(s => s.name === name);
+      if (!target) return;
+      state.skillCategory = 'all';
+      state.skillQuery = '';
+      const input = document.getElementById('skill-search-input');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('skill-search-clear');
+      if (clearBtn) clearBtn.classList.add('hidden');
+
+      state.expandedSkills.add(target.id);
+      if (state.activeTab !== 'skills') {
+        switchTab('skills');
+      } else {
+        renderSkills();
+      }
+      setTimeout(() => {
+        const card = document.getElementById(`skill-card-${target.id}`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+
+    function renderSkills() {
+      // カテゴリピル
+      document.getElementById('skill-category-pills').innerHTML = SKILL_CATEGORIES.map(c => {
+        const isSel = state.skillCategory === c.id;
+        return `
+          <button type="button" onclick="selectSkillCategory('${c.id}')"
+            class="shrink-0 px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-all active:scale-[0.96] ${
+              isSel
+                ? 'bg-amber-500 border-amber-300 text-slate-950'
+                : 'bg-navy-900 border-slate-700 text-slate-300'
+            }">${c.label}</button>
+        `;
+      }).join('');
+
+      const q = (state.skillQuery || '').trim().toLowerCase();
+      const filtered = SKILLS_DATA.filter(sk => {
+        if (state.skillCategory === 'coop') {
+          if (sk.category !== 'coop' && !sk.isCoop) return false;
+        } else if (state.skillCategory !== 'all' && sk.category !== state.skillCategory) {
+          return false;
+        }
+        if (!q) return true;
+        if (sk.name.toLowerCase().includes(q)) return true;
+        if (sk.recipe.toLowerCase().includes(q)) return true;
+        if (sk.note && sk.note.toLowerCase().includes(q)) return true;
+        return sk.skills.some(item =>
+          item.name.toLowerCase().includes(q) ||
+          (item.effect && item.effect.toLowerCase().includes(q))
+        );
+      });
+
+      document.getElementById('skill-count-badge').textContent = `全${filtered.length}件`;
+
+      const container = document.getElementById('skills-list-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-navy-800/80 border border-slate-700 p-6 text-center text-xs text-slate-400">
+            該当するスキルが見つかりませんでした
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(sk => {
+        const isOpen = state.expandedSkills.has(sk.id);
+        const isGuard = sk.category === 'guard';
+        const inChecker = state.selectedGuardIds.includes(sk.id);
+
+        const badgeHtml = sk.badge === 'coop'
+          ? '<span class="px-1.5 py-0.5 rounded bg-gradient-to-r from-purple-500 to-amber-500 text-slate-950 text-[9px] font-black shrink-0">🌐 共闘限定</span>'
+          : sk.badge === 'coop_other'
+            ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/25 border border-purple-400/60 text-purple-200 text-[9px] font-black shrink-0">🌐 共闘・他国限定</span>'
+            : `<span class="px-1.5 py-0.5 rounded bg-navy-950 border border-slate-700 text-slate-300 text-[9px] font-bold shrink-0">${sk.tier}</span>`;
+
+        return `
+          <div id="skill-card-${sk.id}" class="rounded-2xl bg-navy-800/90 border ${sk.badge ? 'border-purple-500/40' : 'border-slate-700/70'} shadow-md overflow-hidden">
+            <button type="button" onclick="toggleSkillCard('${sk.id}')"
+              class="w-full p-3.5 text-left flex items-start justify-between gap-2 active:bg-slate-700/20">
+              <div class="min-w-0 space-y-1">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-sm font-black text-white">${sk.name}</span>
+                  ${badgeHtml}
+                </div>
+                <div class="text-[11px] font-bold text-amber-300/90">${sk.recipe}</div>
+              </div>
+              <span class="text-slate-400 text-xs font-bold mt-0.5 shrink-0">${isOpen ? '▲' : '▼'}</span>
+            </button>
+
+            ${isOpen ? `
+              <div class="px-3.5 pb-3.5 pt-1 border-t border-slate-700/60 space-y-2.5">
+                ${sk.note ? `<div class="text-[11px] text-slate-300 bg-navy-900/80 rounded-xl px-2.5 py-2 border border-slate-700/60">${sk.note}</div>` : ''}
+
+                ${isGuard ? `
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleGuardSelection('${sk.id}')"
+                      class="flex-1 h-9 rounded-xl border text-xs font-black active:scale-[0.97] ${
+                        inChecker
+                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                          : 'bg-navy-900 border-slate-700 text-slate-200'
+                      }">
+                      ${inChecker ? '✓ 耐性カバーに追加済み（解除）' : '🛡️ 耐性カバー表に追加'}
+                    </button>
+                    ${inChecker ? `
+                      <button type="button" onclick="switchTab('ref')"
+                        class="h-9 px-3 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black active:scale-[0.97] shrink-0">
+                        耐性カバーを見る →
+                      </button>
+                    ` : ''}
+                  </div>
+                ` : ''}
+
+                <div class="rounded-xl bg-navy-950/80 border border-slate-800 divide-y divide-slate-800/80">
+                  ${sk.skills.map(item => `
+                    <div class="px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-8 text-right text-[10px] font-black text-amber-400 shrink-0">${item.sp}P</span>
+                        <span class="font-extrabold text-white truncate">${item.name}</span>
+                      </div>
+                      ${item.effect ? `<span class="text-[10px] text-slate-400 text-right shrink-0">${item.effect}</span>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+
+                ${sk.evolvesTo && sk.evolvesTo.length > 0 ? `
+                  <div class="flex items-center flex-wrap gap-1.5 pt-1">
+                    <span class="text-[10px] font-bold text-slate-400">派生先：</span>
+                    ${sk.evolvesTo.map(nextName => `
+                      <button type="button" onclick="jumpToSkill('${nextName}')"
+                        class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/50 text-[10px] font-extrabold text-amber-200 active:scale-[0.96]">
+                        ${nextName} →
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 12. 初期化
+    // =========================================================================
+    function recalculateAndRender() {
+      runOptimization();
+      renderSummaryBar();
+      renderSettings();
+      renderResults();
+    }
+
+    function initApp() {
+      loadRecipesFromStorage();
+      recalculateAndRender();
+      renderGuardChecker();
+      renderSkills();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
