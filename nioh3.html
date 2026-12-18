@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f2ec" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171512" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="仁王3揃え効果" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="仁王3揃え効果" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2323201a'/%3E%3Ccircle cx='96' cy='96' r='58' fill='%23a62b1f'/%3E%3Ctext x='96' y='123' text-anchor='middle' font-size='74' font-family='sans-serif' font-weight='900' fill='%23fffdf8'%3E%E4%BB%81%3C/text%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2323201a'/%3E%3Ccircle cx='96' cy='96' r='58' fill='%23a62b1f'/%3E%3Ctext x='96' y='123' text-anchor='middle' font-size='74' font-family='sans-serif' font-weight='900' fill='%23fffdf8'%3E%E4%BB%81%3C/text%3E%3C/svg%3E" />
+    <link id="pwa-manifest" rel="manifest" />
+    <script>
+      (function(){try{
+        var icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2323201a'/%3E%3Ccircle cx='96' cy='96' r='58' fill='%23a62b1f'/%3E%3Ctext x='96' y='123' text-anchor='middle' font-size='74' font-family='sans-serif' font-weight='900' fill='%23fffdf8'%3E%E4%BB%81%3C/text%3E%3C/svg%3E";
+        var manifest = { name: "仁王3揃え効果一覧", short_name: "仁王3揃え", display: "standalone", background_color: "#171512", theme_color: "#171512", icons: [{ src: icon, sizes: "192x192", type: "image/svg+xml" }] };
+        var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        document.getElementById("pwa-manifest").setAttribute("href", URL.createObjectURL(blob));
+      }catch(e){}})();
+    </script>
+    <title>仁王3揃え効果一覧</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#f4f2ec; --panel:#fffdf8; --panel2:#efe9db; --ink:#23201a; --muted:#6d675c;
+        --line:#ddd5c3; --accent:#a62b1f; --accent-ink:#ffffff; --gold:#8a6d1f; --gold-bg:#f3e9c8;
+        --ok:#1e6b3a; --ok-bg:#e2f0e4; --ref:#7a5410; --ref-bg:#f7ecd2; --none:#6d675c; --none-bg:#e9e6de;
+        --chip:#ece7da; --shadow:0 1px 3px rgba(40,30,10,.10);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#171512; --panel:#221f1b; --panel2:#2a2721; --ink:#ece7db; --muted:#a89f8f;
+          --line:#3d382f; --accent:#d95f4b; --accent-ink:#1c0f0c; --gold:#d9b45c; --gold-bg:#3a3018;
+          --ok:#7fc98f; --ok-bg:#1e3324; --ref:#e0b96a; --ref-bg:#382e16; --none:#a89f8f; --none-bg:#2e2b26;
+          --chip:#2e2b26; --shadow:0 1px 3px rgba(0,0,0,.4);
+        }
+      }
+      *{box-sizing:border-box}
+      body{margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+        font-size:15px;line-height:1.65}
+      .wrap{max-width:880px;margin:0 auto;padding:16px 14px 40px}
+      h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:1.55rem;line-height:1.35;margin:6px 0 4px}
+      h2{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:1.15rem;margin:0 0 8px}
+      .lead{color:var(--muted);font-size:.92rem;margin:0 0 14px}
+      .howto{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:14px}
+      .howto p{margin:4px 0;font-size:.9rem}
+      .howto b{color:var(--accent)}
+      .badge{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap;vertical-align:1px}
+      .b-ok{background:var(--ok-bg);color:var(--ok)}
+      .b-ref{background:var(--ref-bg);color:var(--ref)}
+      .b-none{background:var(--none-bg);color:var(--none)}
+      .b-mech{background:var(--chip);color:var(--ink)}
+      .controls{position:sticky;top:0;background:var(--bg);padding:10px 0 8px;z-index:5}
+      .search{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+      .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+      .tab{flex:1 1 auto;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:.92rem;font-weight:700;cursor:pointer}
+      .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+      .filterline{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.88rem}
+      .filterline label{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 6px;cursor:pointer}
+      .filterline input{width:20px;height:20px;accent-color:var(--accent)}
+      .count{color:var(--muted);font-size:.85rem;margin:10px 2px 8px}
+      .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
+      .card-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:2px}
+      .card-name{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:1.08rem;font-weight:700}
+      .tag{font-size:.72rem;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--chip);color:var(--muted)}
+      .tag.grace{background:var(--gold-bg);color:var(--gold)}
+      .equip{font-size:.8rem;color:var(--muted);margin:0 0 8px}
+      .rows{border-top:1px solid var(--line)}
+      .row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+      .row:last-child{border-bottom:none}
+      .pcs{flex:0 0 2.6em;text-align:center;font-weight:800;color:var(--accent);font-size:.95rem;padding-top:1px}
+      .row-main{flex:1;min-width:0}
+      .eff-btn{display:flex;align-items:baseline;gap:4px;width:100%;background:none;border:none;padding:2px 0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:6px}
+      .eff-btn .eff{font-weight:600}
+      .eff-btn .val{color:var(--ink)}
+      .chev{margin-left:auto;flex:0 0 auto;color:var(--muted);font-size:.78rem;line-height:1;align-self:center;transition:transform .2s ease}
+      .eff-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+      @media (prefers-reduced-motion: reduce){ .chev{transition:none} }
+      .detail{background:var(--panel2);border-radius:8px;padding:8px 10px;margin-top:6px}
+      .detail .est{margin-top:0}
+      .detail-none{font-size:.85rem;color:var(--muted)}
+      .bulk{display:flex;gap:6px;flex-wrap:wrap;margin:0 2px 10px}
+      .bulk button{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-size:.82rem;font-weight:700;cursor:pointer}
+      .est{display:block;font-size:.83rem;margin-top:1px}
+      .est .pct{font-weight:800}
+      .note{font-size:.85rem;color:var(--muted)}
+      .conv-sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+      .conv-sec p{font-size:.9rem;margin:4px 0 10px}
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+      .cell{background:var(--panel2);border-radius:10px;padding:8px 10px}
+      .cell .g{font-weight:800;font-size:.95rem}
+      .cell .v{font-size:1.05rem;font-weight:800;color:var(--accent)}
+      .cell .c{font-size:.78rem;color:var(--muted);display:block}
+      .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+      .kv:last-child{border-bottom:none}
+      .kv b{white-space:nowrap}
+      .warn{background:var(--ref-bg);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:.9rem}
+      .warn h2{color:var(--ref)}
+      .src{font-size:.85rem;color:var(--muted);margin-top:18px}
+      .src a{color:var(--accent);word-break:break-all}
+      .src li{margin-bottom:6px}
+      .empty{padding:28px 10px;text-align:center;color:var(--muted)}
+      [hidden]{display:none !important}
+    </style>
+  
+  <style>
+    .portal-home-btn{position:fixed;top:10px;left:10px;z-index:99999;display:inline-block;padding:7px 14px;border-radius:999px;background:rgba(8,10,24,.72);color:#fff;font-size:12px;font-weight:700;line-height:1;letter-spacing:.02em;text-decoration:none;border:1px solid rgba(255,255,255,.4);box-shadow:0 2px 10px rgba(0,0,0,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif}
+    .portal-home-btn:active{background:rgba(8,10,24,.92)}
+  </style>
+</head>
+  <body>
+<a class="portal-home-btn" href="index.html">&#8592; ホームに戻る</a>
+
+    <main class="wrap">
+      <h1>仁王3 揃え効果一覧<br>― 等級（A・B…）を％目安に読み替える ―</h1>
+      <p class="lead">恩寵と固有装備の揃え効果を、サムライ／ニンジャ／共通（恩寵）で分けてまとめました。ゲーム内で「攻撃反映（武）A−」のようにアルファベット等級でしか表示されない効果は、検証データがあるものだけ実測の％目安に置き換えています。名前だけ表示される「固有効果」についても、分かる範囲で％目安と仕組みを付けました（数字が確認できないものは無理に作らず、その旨を書いています）。</p>
+
+      <section class="howto" aria-label="このページの読み方">
+        <h2>読み方</h2>
+        <p><b>％は固定値ではありません。</b>「反映」系の効果は、参照する能力値（武・智など）の大きさで上昇率が変わります。このページでは代表値として<b>「能力値100のとき約○％」</b>の形で示し、条件が違うものは条件ごと（バフの個数、毒耐性など）に書いています。</p>
+        <p><b>効果名をタップすると詳細が開きます。</b>％目安や仕組みの説明は、各効果名の右端の「▾」から開閉できます。一覧の上にあるボタンで、表示中の全セット分をまとめて開く／閉じることもできます。</p>
+        <p><span class="badge b-ok">実測あり</span> 検証ページでその等級・条件の実測値が確認できたもの　
+           <span class="badge b-ref">参考値</span> 近い等級・条件の実測値からの目安　
+           <span class="badge b-mech">仕組み</span> ％ではなく仕組み自体が本体の効果（％表示になじまないもの）　
+           <span class="badge b-none">未検証</span> 検証データが無く、数字を作っていないもの</p>
+        <p><b>固有効果について：</b>「多芸多才」のようにカウントで％が伸びるものは、検証のある範囲で％目安を付けました。「黄泉還り」「奥義両立」のように％で表す性質でないものは仕組みを書き、％がどこにも出ていないものは「未検証」のままにしています。前作『仁王2』の数値は、今作の値として流用していません。</p>
+        <p>とくに<b>「攻撃反映」「防御反映」「攻防強化」</b>は、攻撃力そのものが上がる効果で、ダメージ上昇率を直接測った検証は（獲得金増加率を除き）公開されていません。そのため一律「未検証」にしています。「ダメージ反映」の数字を流用はしていません。</p>
+        <p>体力などの固定値は神攻略wikiの「基礎値」を載せています。実際の数値は装備レベルや＋値で変わり、出典によっても差があります（下部の「出典間で食い違う点」参照）。</p>
+      </section>
+
+      <div class="controls">
+        <input class="search" id="q" type="search" placeholder="セット名・効果名で検索（例：弁才天、毒、反映）" aria-label="検索">
+        <div class="tabs" role="tablist" aria-label="分類">
+          <button class="tab" role="tab" data-tab="all" aria-selected="true">すべて</button>
+          <button class="tab" role="tab" data-tab="grace" aria-selected="false">共通・恩寵</button>
+          <button class="tab" role="tab" data-tab="samurai" aria-selected="false">サムライ</button>
+          <button class="tab" role="tab" data-tab="ninja" aria-selected="false">ニンジャ</button>
+          <button class="tab" role="tab" data-tab="conv" aria-selected="false">％換算表</button>
+        </div>
+        <div class="filterline">
+          <label><input type="checkbox" id="onlyReflect"> 反映（等級）効果のあるセットだけ</label>
+        </div>
+      </div>
+
+      <p class="count" id="count"></p>
+      <div class="bulk" id="bulk">
+        <button type="button" id="openAll">詳細をすべて開く</button>
+        <button type="button" id="closeAll">詳細をすべて閉じる</button>
+      </div>
+      <div id="list"></div>
+      <p class="empty" id="empty" hidden>条件に合うセットが見つかりませんでした。検索語を変えてみてください。</p>
+
+      <div id="conv" hidden></div>
+
+      <section class="warn" aria-label="出典間で食い違う点">
+        <h2>出典間で食い違う点（どちらか一方を採用していません）</h2>
+        <p>・<b>体力の固定値</b>：例として稲荷神の恩寵2揃えは、神攻略wiki「+238」、AppMedia「+178」、Gamerch「+241」と出典で異なります。装備レベル等で変動する値のため、このページの数値は目安として見てください。</p>
+        <p>・<b>毘沙門天の恩寵7揃え</b>：揃え効果ページでは「攻撃反映（武）A−」、検証ページでは「ダメージ反映（武）A+」として検証され、武100で+17.0％という実測があります。表記と等級が食い違うため、断定せず両方を併記しています。</p>
+        <p>・<b>七難八苦のダメージ反映（不利効果の数）</b>：揃え効果ページでは5揃え「B+」、検証ページでは「A+」の行で実測されています（＋値などで等級が上がる可能性があります）。％はA+行の実測値を参考値として示しています。</p>
+      </section>
+
+      <section class="src" aria-label="出典">
+        <h2>出典（2026-12-19 参照）</h2>
+        <ul>
+          <li>神攻略wiki「検証まとめ」（％実測値の出典）<br><a href="https://kamikouryaku.net/nioh3/?%E6%A4%9C%E8%A8%BC%E3%81%BE%E3%81%A8%E3%82%81">https://kamikouryaku.net/nioh3/?検証まとめ</a></li>
+          <li>神攻略wiki「揃え効果」（揃え効果・基礎値の出典）<br><a href="https://kamikouryaku.net/nioh3/?%E6%8F%83%E3%81%88%E5%8A%B9%E6%9E%9C">https://kamikouryaku.net/nioh3/?揃え効果</a></li>
+          <li>AppMedia「恩寵一覧とおすすめ」（突き合わせ用）<br><a href="https://appmedia.jp/nioh3/79758257">https://appmedia.jp/nioh3/79758257</a></li>
+          <li>Gamerch「揃え効果一覧」（突き合わせ用）<br><a href="https://gamerch.com/nioh3/961314">https://gamerch.com/nioh3/961314</a></li>
+          <li>神攻略wiki「スキル」（多芸多才の効果量・効果時間の出典）<br><a href="https://kamikouryaku.net/nioh3/?%E3%82%B9%E3%82%AD%E3%83%AB">https://kamikouryaku.net/nioh3/?スキル</a></li>
+          <li>GameWith「多芸多才の習得方法と秘伝書の入手方法」（カウントごとの実測表）<br><a href="https://gamewith.jp/nioh3/542520">https://gamewith.jp/nioh3/542520</a></li>
+          <li>神攻略wiki ビルド「アムリタ吸収布袋尊」（自動回復カウントの仕組み・回復量の出典）<br><a href="https://kamikouryaku.net/nioh3/?%E3%83%93%E3%83%AB%E3%83%89/%E3%82%A2%E3%83%A0%E3%83%AA%E3%82%BF%E5%90%B8%E5%8F%8E%E5%B8%83%E8%A2%8B%E5%B0%8A">https://kamikouryaku.net/nioh3/?ビルド/アムリタ吸収布袋尊</a></li>
+          <li>たんぶらぁの隠れ家「アプデVer1.05の雑検証」（布袋尊7揃えの参考値の出典）<br><a href="https://tannbura.com/2026/04/28/%e3%80%90%e4%bb%81%e7%8e%8b3%e3%80%91%e3%82%a2%e3%83%97%e3%83%87ver1-05%e3%81%ae%e9%9b%b1%e6%a4%9c%e8%a8%bc%e3%81%a8%e6%84%9f%e6%83%b3%e3%81%be%e3%81%a8%e3%82%81%e3%80%80%e9%ab%98%e9%9b%a3%e6%98%93/">https://tannbura.com/2026/04/28/【仁王3】アプデver1-05の雑検証と感想まとめ　高難易度/</a></li>
+          <li>ナイトのゲーム攻略「仁王3：攻略情報」（多芸の真髄の参考値の出典）<br><a href="http://knightgamekouryaku.blog.fc2.com/blog-entry-361.html">http://knightgamekouryaku.blog.fc2.com/blog-entry-361.html</a></li>
+          <li>公式「UPDATE | 仁王３」（効果量の上方調整・名称変更・不具合修正の出典）<br><a href="https://teamninja-studio.com/nioh3/jp/update/">https://teamninja-studio.com/nioh3/jp/update/</a></li>
+        </ul>
+        <p>検証条件（神攻略wiki）：悟りの夢路・鍛錬場の武士相手、その他の装備・称号・魂代を外した状態で、効果なしのダメージとの比から上昇率を算出。数値は端数処理の誤差を含みます。複数のダメージ反映は乗算ではなく同じ枠で加算される、と同ページで考察されています。</p>
+        <p>このページは非公式の個人用まとめです。ゲーム内表記が正となります。</p>
+      </section>
+    </main>
+    <script>
+    // est: ["ok"|"ref"|"mech"|"none", "表示文"]  … 等級効果と固有効果に付ける。数値%が元から明記された効果には付けない。
+    // "mech" は％ではなく仕組みが本体の固有効果用。
+    var SETS = [
+    // ===== 共通・恩寵（本編） =====
+    {cat:"grace", name:"稲荷神の恩寵", tag:"恩寵・本編", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+238"],[3,"効果持続力","+3"],[4,"攻撃の被ダメージ","-4.0%"],
+      [5,"属性をまとわせた武器のダメージ","+10.0%"],[6,"陰陽術使用で気力回復増強",""],
+      [7,"属性をまとわせた武器のダメージ","+18.0%（5揃えと合わせて合計+28%）"]]},
+    {cat:"grace", name:"弁才天の恩寵", tag:"恩寵・本編", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+238"],[3,"守りの芸","（固有効果）",["mech","仕組み：捌き・見切り成功でも多芸多才のカウントが進むようになる。カウント自体の火力は1つ約+4%（二天一流7揃え「多芸多才」の項参照）"]],[4,"攻撃動作中の被ダメージ","-6.0%"],
+      [5,"獲得アムリタ","+10.0%"],[6,"カウントの持続","（固有効果）",["mech","仕組み：カウント式の有利効果がリセットされるまでの時間が延びる。延び幅の実測はなく、プレイヤー報告では1割程度という声も。Ver1.07で効果量が上方調整され、Ver2.00.01で多芸多才以外にも効くよう修正されています（公式パッチノート）"]],[7,"多芸敏活","（固有効果）",["none","未検証：多芸多才のカウント数に応じて武技の気力消費が減る効果ですが、1カウントあたりの軽減率の実測データは見つかりませんでした"]]]},
+    {cat:"grace", name:"毘沙門天の恩寵", tag:"恩寵・本編", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+238"],[3,"獲得金","+5.0%"],[4,"攻撃の被ダメージ","-4.0%"],
+      [5,"武技ダメージ","+6.0%"],[6,"武技の気力ダメージ","+7.0%"],
+      [7,"攻撃反映（武）","A−",["ref","出典が食い違います：検証ページでは「ダメージ反映（武）A+」として実測され、武100で約+17.0%、武150で約+18.6%。攻撃反映としての実測ではないため参考値です"]]]},
+    {cat:"grace", name:"福禄寿の恩寵", tag:"恩寵・本編", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+239"],[3,"薬の使用時に不利効果を解除","59.9%"],[4,"攻撃の被ダメージ","-4.0%"],
+      [5,"幸運","+20"],
+      [6,"攻撃反映（体）","B+",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]],
+      [7,"攻撃の被ダメージ","-9.0%（4揃えと合わせて合計-13%）"]]},
+    {cat:"grace", name:"恵比寿の恩寵", tag:"恩寵・本編", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+237"],[3,"幸運","+20"],[4,"攻撃の被ダメージ","-4.0%"],
+      [5,"敵を倒すと幸運増強",""],[6,"幸運","+50（3揃えと合わせて合計+70）"],[7,"ドロップ率","+20.0%"]]},
+    {cat:"grace", name:"大黒天の恩寵", tag:"恩寵・本編", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+237"],[3,"装備品ドロップ率","+5.0%"],
+      [4,"防御反映（忍術威力）","B−",["none","未検証：防御反映はダメージ上昇率の実測データなし"]],
+      [5,"攻撃反映（技研ぎ威力）","A−",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]],
+      [6,"技研ぎ威力","+70"],[7,"忍術威力","+82"]]},
+    {cat:"grace", name:"寿老人の恩寵", tag:"恩寵・本編", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+244"],
+      [3,"陰陽術命中で体力吸収","C−",["none","未検証：体力吸収量の実測データなし"]],
+      [4,"攻撃の被ダメージ","-4.0%"],[5,"陰陽術 術力","+50"],[6,"陰陽術使用で体力自動回復",""],
+      [7,"攻撃反映（呪）","A",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]]]},
+    {cat:"grace", name:"八幡神の恩寵", tag:"恩寵・本編", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+244"],[3,"矢弾が消費されない","+8.0%"],[4,"攻撃の被ダメージ","-4.0%"],
+      [5,"矢弾が消費されない","+10.0%"],
+      [6,"ダメージ反映（弓ダメージ）","A",["none","未検証：弓ダメージ参照の実測データなし"]],
+      [7,"弓ダメージ","+20.0%"]]},
+    {cat:"grace", name:"九頭龍の恩寵", tag:"恩寵・本編", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+234"],[3,"使役符命中で昂神",""],[4,"毒耐性","+30"],
+      [5,"毒の敵への近接ダメージ","+10.0%"],
+      [6,"毒の状態異常蓄積（霊力）","A+",["none","未検証：状態異常蓄積の実測データなし"]],
+      [7,"使役符が消費されない","+15.0%"]]},
+    {cat:"grace", name:"布袋尊の恩寵", tag:"恩寵・本編", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"自動回復のカウント化","（固有効果）",["mech","仕組み：異なる条件の体力自動回復が重なるとカウントが増え（同じ条件の重ね掛けでは増えない）、回復量がカウントに応じて増える。上限6カウントで、回復量は最大体力の約4%に到達します（神攻略のビルド解説）"]],[3,"捌き成功時に体力自動回復",""],[4,"効果持続力","+3"],
+      [5,"見切り成功時に体力自動回復",""],[6,"気力回復速度（無傷）","+18.0%"],
+      [7,"回復のカウントで与ダメージ増加","（固有効果）",["ref","参考値：2揃えで数えられるようになった「体力自動回復のカウント」が多いほど、与ダメージが増える効果。個人検証（たんぶらぁの隠れ家「Ver1.05雑検証」）では2カウントで大雑把に約+9%のダメージアップで、1カウント約+4〜5%が目安です。なおこの効果はVer1.05で「正しく発揮されない不具合」が公式に修正されました"]]]},
+    // ===== 共通・恩寵（DLC） =====
+    {cat:"grace", name:"マガツヒの恩寵", tag:"恩寵・DLC第一弾", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+422"],[3,"不利効果中の被ダメージ","-15.0%"],[4,"状態異常時のアムリタゲージの加算量","+20.0%"],
+      [5,"行動の気力（不利効果中）","-24.0%"],[6,"不利効果の持続延長",""],
+      [7,"ダメージ反映（不利効果の数）","AAA",["ok","実測：敵の不利効果1個で約+10%、2個+15%、3個+20%、4個+25%、5個+35%、6個以上+45%"]]]},
+    {cat:"grace", name:"スサノオの恩寵", tag:"恩寵・DLC第一弾", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+322"],[3,"崩し","+10"],[4,"武技の気力ダメージ","+6.0%"],[5,"気力回復速度","+15.0%"],
+      [6,"連続攻撃で気力ダメージ増加","B+",["none","未検証：カウント系効果の実測データなし"]],
+      [7,"多芸の真髄","（固有効果）",["ref","参考値：多芸多才を強化する効果。個人検証ブログではカウント1で約+25%、維持しやすいカウント5で約+45%（素の多芸多才は1カウント約+4%、9カウントで約+40%）。「1カウント目から約+20%の補正が追加される」という報告もあり、出典によって表現が少し異なります"]]]},
+    {cat:"grace", name:"アマテラスの恩寵", tag:"恩寵・DLC第一弾", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+322"],[3,"体力侵蝕回復時に体力回復",""],[4,"武技で体力吸収","+6.0%"],
+      [5,"気力回復速度（無傷）","+25.0%"],[6,"近接ダメージ（無傷）","+28.0%"],[7,"被ダメージ半減（無傷）","50.0%"]]},
+    {cat:"grace", name:"ツクヨミの恩寵", tag:"恩寵・DLC第一弾", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+422"],[3,"陰陽術命中で敵に被ダメージ増加",""],[4,"陰陽術 術力","+70"],
+      [5,"陰陽術ダメージ（無傷）","+40.0%"],[6,"使役符以外の陰陽術が消費されない","+15.0%"],
+      [7,"陰陽術発揚","A−",["none","未検証：発揚系効果の実測データなし"]]]},
+    {cat:"grace", name:"カグツチの恩寵", tag:"恩寵・DLC第一弾", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+422"],[3,"捌き・見切り成功時に体力自動回復",""],[4,"火の敵への気力ダメージ","+15.0%"],
+      [5,"敵の火の蓄積","+20.0%"],[6,"火ダメージ","+30.0%"],[7,"火の敵への近接ダメージ","+35.0%"]]},
+    {cat:"grace", name:"オオヤマツミの恩寵", tag:"恩寵・DLC第二弾", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+607"],[3,"ガード中の気力回復速度","+70.0%"],[4,"攻撃の被ダメージ","-8.0%"],
+      [5,"被ダメージ半減（無傷）","70.0%"],[6,"体力","+30.0%"],[7,"近接ダメージ","+14.0%"]]},
+    {cat:"grace", name:"イザナミの恩寵", tag:"恩寵・DLC第二弾", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"近接ダメージ（常世内）","+10.0%"],[3,"対常世","+15.0"],[4,"常世の中で体力回復",""],
+      [5,"使役符使用で常世発生",""],[6,"黄泉還り","（固有効果）",["mech","仕組み系で％なし：致死ダメージを受けても体力1で耐えて短時間無敵になり、不利効果「黄泉への誘い」を受ける。効果中は近接攻撃で体力を回復し、最大まで戻すか戦闘中の敵がいなくなれば解除、解除できなければ落命します。発動は1回だけで、社を拝むと再び使えます（前作『仁王2』での効果説明。仁王3版の持続時間などの細部は未確認）"]],[7,"近接ダメージ（常世内）","+40.0%"]]},
+    {cat:"grace", name:"フツヌシの恩寵", tag:"恩寵・DLC第二弾", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+458"],[3,"気力回復速度","+10.0%"],[4,"近接攻撃の気力","-8.0%"],
+      [5,"攻撃の被ダメージ（窮地）","-12.0%"],[6,"突き攻撃のダメージ","+15.0%"],[7,"溜め攻撃のダメージ","+25.0%"]]},
+    {cat:"grace", name:"ニニギの恩寵", tag:"恩寵・DLC第二弾", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+460"],[3,"攻撃の被ダメージ","-5.0%"],[4,"気力回復速度","+15.0%"],
+      [5,"武技の気力ダメージ","+15.0%"],[6,"近接攻撃の気力ダメージ","+15.0%"],
+      [7,"詰めの巧み","AA",["none","未検証（仕組みのみ判明）：自分の「与気力ダメージ」倍率に応じて、組み討ち・追い討ちダメージと、気力切れの敵へのダメージが増える効果です（神攻略・絵巻の効果説明）。等級AAの係数そのものの仁王3での実測は見つかりませんでした。前作『仁王2』の係数は今作の値として流用していません"]]]},
+    {cat:"grace", name:"タケミナカタの恩寵", tag:"恩寵・DLC第二弾", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+456"],[3,"攻撃の被ダメージ","-5.0%"],[4,"気力回復速度","+15.0%"],
+      [5,"近接攻撃の気力","-8.0%"],[6,"近接ダメージ","+12.0%"],[7,"武技ダメージ","+20.0%"]]},
+    {cat:"grace", name:"スクナヒコナの恩寵", tag:"恩寵・DLC第二弾", equip:"神器以上で揃え効果のない装備にランダム付与（小物含む）", rows:[
+      [2,"体力","+460"],[3,"敵・宝・アムリタ・和魂感知",""],[4,"幸運","+100"],
+      [5,"装備品ドロップ率","+20.0%"],[6,"歳殺神の酒が消費されない","+50.0%"],[7,"神宝のドロップ率","+30.0%"]]},
+    // ===== サムライスタイル =====
+    {cat:"samurai", name:"夢想の一刀", tag:"サムライ・軽装", equip:"遍歴剣士の装束／瓶割", rows:[
+      [2,"技研ぎ攻撃で体力回復","D",["none","未検証：体力回復量の実測データなし"]],
+      [3,"強い攻撃のダメージ","+4.5%"],[4,"武技の気力ダメージ","+5.8%"],
+      [5,"攻撃反映（心）","C+",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]],
+      [6,"満ち潮のごとし","（固有効果）",["none","未検証：武技を使うと、次の武技のダメージが上がる効果です（効果説明より）。一定時間武技を使わないと効果は切れます。上昇率の実測データはなく、Ver1.07で効果量が上方調整されています（公式）"]]]},
+    {cat:"samurai", name:"七難八苦", tag:"サムライ・軽装", equip:"祈月の闘将の鎧／石州和貞", rows:[
+      [2,"不利効果中の被ダメージ","-4.0%"],[3,"不利効果の持続延長",""],[4,"状態異常時の被ダメージ","-25.0%"],
+      [5,"ダメージ反映（不利効果の数）","B+",["ref","検証ページではA+の行で実測：不利効果1個で約+5%、3個+15%、5個+30%、6個以上+40%。等級表記が揃え効果ページ（B+）と異なるため参考値です"]],
+      [6,"近接ダメージ（窮地）","+18.0%"],[7,"不利効果の複写（窮地）","（固有効果）",["mech","仕組み系で％なし：窮地（体力が大きく減った状態）のときに、自分にかかった不利効果を敵に移す効果です。Ver2.00.01で名称が「不利効果の転嫁（窮地）」に変更されました（公式パッチノート）"]],
+      ["7+","不利効果中の敵への気力ダメージ","+15.0%"]]},
+    {cat:"samurai", name:"才知卓越", tag:"サムライ・軽装", equip:"知恵伊豆の衣／長船近景／松平信綱の軍配", rows:[
+      [2,"ガードの気力","-4.2%"],
+      [3,"防御反映（智）","C−",["none","未検証：防御反映はダメージ上昇率の実測データなし"]],
+      [4,"捌きで気力回復増強",""],
+      [5,"武技ダメージ反映（気力残量）","C",["ref","C自体は未検証。近いB+の実測では気力残量（実数）403で約+8.3%、929で約+13.8%。割合ではなく残っている気力の実数を参照します"]],
+      [6,"残心の気力回復量","+25.0%"],
+      [7,"ダメージ反映（智）","A− ※",["ok","実測（智）：智60で約+10.2%、智75で約+11.6%、智100で約+14.0%、智150で約+15.3%。※検証ページではA−行として掲載。揃え効果ページの等級表記（C+）とは異なるため、等級はゲーム内表示で要確認"]]]},
+    {cat:"samurai", name:"二天一流", tag:"サムライ・軽装", equip:"二天装束一式／了戒・無銘金重／二天の大木太刀", rows:[
+      [2,"残心の気力回復量","+8.0%"],[3,"抜研ぎダメージ加算量","+10.0%"],
+      [4,"連続攻撃でダメージ増加","D+",["none","未検証：カウント系効果の実測データなし"]],
+      [5,"奥義両立（二刀）","（固有効果）",["mech","仕組み系で％なし：二刀の奥義を本来の1つではなく2つ同時にセットできるようになる効果。奥義は、攻撃を当てるほど攻撃の気力消費が減る「嵐勢刀」と、攻撃を当てるほど被ダメージが減る「盤石刀」です"]],
+      [6,"攻防強化（二刀）","AA−",["none","未検証：攻防強化はダメージ上昇率の実測データなし"]],
+      [7,"多芸多才","（固有効果）",["ok","実測あり（共通スキル「多芸多才」の検証）：異なる武技を当てるたびにカウント+1（上限9）。1カウント約+4%で、9カウント時は10カウント分として扱われ約+40%。効果時間はカウント1で約45秒、カウントが進むごとに約5秒ずつ短くなります（神攻略スキルページ／GameWith検証）"]]]},
+    {cat:"samurai", name:"今川の執権", tag:"サムライ・中装", equip:"護国禅師の袈裟／護国禅師の鎚", rows:[
+      [2,"気力回復反映（アムリタゲージ）","D+",["none","未検証：気力回復反映の実測データなし"]],
+      [3,"防御反映（呪）","C−",["none","未検証：防御反映はダメージ上昇率の実測データなし"]],
+      [4,"愛用度の加算量","+7.5%"],
+      [5,"ダメージ反映（愛用度）","C",["none","未検証：愛用度参照の実測データなし"]],
+      [6,"アムリタ吸収で体力回復","4"],["6+","アムリタゲージの加算量","+25.0%"]]},
+    {cat:"samurai", name:"頼光四天王筆頭", tag:"サムライ・中装", equip:"討鬼猛勇の鎧／鬼切／鬼腕甲", rows:[
+      [2,"体力","+150"],[3,"武技ダメージ","+13.0%"],
+      [4,"攻防強化（手甲）","C",["none","未検証：攻防強化はダメージ上昇率の実測データなし"]],
+      [5,"気力回復速度","+15.0%"],[6,"武技の気力","-15.0%"],
+      [7,"攻撃反映（武）","A",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]],
+      ["7+","突き攻撃のダメージ","+10%"]]},
+    {cat:"samurai", name:"風流の利発人", tag:"サムライ・中装", equip:"燕尾の中鎧／大般若長光・鉋切／日野鉄砲", rows:[
+      [2,"幸運","+15"],[3,"攻撃の被ダメージ","-2.0%"],[4,"矢弾命中で敵に被ダメージ増加","+11.0%"],
+      [5,"動作短縮（銃）",""],
+      [6,"ダメージ反映（幸運）","B+",["none","未検証：幸運参照の実測データなし"]],
+      [7,"幸運","+60（2揃えと合わせて合計+75）"]]},
+    {cat:"samurai", name:"討伐軍総大将", tag:"サムライ・中装", equip:"討伐上使の鎧一式", rows:[
+      [2,"捌き成功時に与ダメージ増加",""],[3,"アムリタ吸収で移動加速",""],[4,"有利効果の持続時間延長","+20.0%"],
+      [5,"ダメージ反映（有利効果の数）","A",["ref","A自体は未検証。C+の実測では自分の有利効果5個で約+8.2%、10個で約+15.2%（1個約+3.2%から個数で逓増）。A−の併用実測では10個で約+15.6%"]]]},
+    {cat:"samurai", name:"薄命の剣", tag:"サムライ・軽装", equip:"一番隊組長の隊服／加州清光", rows:[
+      [2,"突き攻撃のダメージ","+8.0%"],[3,"アムリタゲージの加算量","+10.0%"],
+      [4,"納刀状態から放つ武技のダメージ","+11.0%"],[5,"アムリタ吸収で与ダメージ増加",""],
+      [6,"ダメージ反映（アムリタゲージ）","D+",["ref","D+自体は未検証。A+の実測ではゲージ50%で約+5.5%、100%（満タン）で約+11.1%。A−では満タンでも約+4.4%と等級差が大きいタイプです"]]]},
+    {cat:"samurai", name:"柳生表裏剣", tag:"サムライ・中装", equip:"隻眼剣豪の衣／三池典太・編笠", rows:[
+      [2,"捌きで与ダメージ増加または延長",""],[3,"ガード中の気力回復速度","+6.0%"],[4,"表裏剣","（固有効果）",["none","未検証：武技を当てることでカウントが進む有利効果「表裏剣」が付く、という点までは公式パッチノートから確認できますが、カウントで何がどれだけ上がるのかの検証データは見つかりませんでした"]],
+      [5,"忍術ゲージの加算量（サムライ）","+30.0%"],
+      [6,"ダメージ反映（技）","C+",["ok","実測（能力値参照・共通）：参照能力値100で約+8.0%、150で約+9.5%。参照する能力値による差は1%未満で実用上ほぼ同じ、と検証されています"]]]},
+    {cat:"samurai", name:"東国無双の誉れ", tag:"サムライ・重装", equip:"東国無双の鎧／蜻蛉切", rows:[
+      [2,"武技ダメージ","+5.0%"],[3,"攻撃の被ダメージ","-3.0%"],[4,"雷ダメージ","+4.0%"],
+      [5,"攻撃反映（体）","C+",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]],
+      [6,"雷ダメージを与えると体力吸収","B+",["none","未検証：体力吸収量の実測データなし"]]]},
+    {cat:"samurai", name:"赤備えの誇り", tag:"サムライ・重装", equip:"赤備え大将の大鎧／赤備え大将の長巻／赤備え大将の弓", rows:[
+      [2,"防御反映（剛）","D",["none","未検証：防御反映はダメージ上昇率の実測データなし"]],
+      [3,"ガードの気力","-10.0%"],[4,"残心初期量","+21"],[5,"武技の気力ダメージ","+7.1%"],
+      [6,"攻防強化（大太刀）","B",["none","未検証：攻防強化はダメージ上昇率の実測データなし"]],
+      [7,"近接ダメージ（無傷）","+12.0%"]]},
+    {cat:"samurai", name:"風林火山", tag:"サムライ・重装", equip:"甲斐の虎鎧／甲斐国江／兼光の薙刀鎌", rows:[
+      [2,"強い攻撃で体力吸収","3%"],[3,"風ダメージを与えると霊力加算","C−",["none","未検証：霊力加算量の実測データなし"]],
+      [4,"体力回復で被ダメージ減少",""],[5,"火の敵への近接ダメージ","+8.0%"],
+      [6,"ガード中の気力回復速度","+12.0%"],[7,"属性をまとわせた武器のダメージ","+20.0%"],
+      ["7+","属性ダメージ","+15.0%"]]},
+    {cat:"samurai", name:"軍神の照覧", tag:"サムライ・重装", equip:"楯無", rows:[
+      [2,"飛び道具の被ダメージ","-8.0%"],[3,"攻撃の被ダメージ","-3.0%"],
+      [4,"ダメージ反映（装備の重さ）","C",["ok","実測：装備重量20で約+2.3%、重量30で約+2.7%、重量35で約+2.9%。等級差は1段あたり約0.1%と小さく、重量を上げる目的には向きません"]],
+      [5,"攻撃の被ダメージ","-4.0%"],[5,"属性ダメージ軽減","+45"]]},
+    {cat:"samurai", name:"十一面観音の加護", tag:"サムライ・重装", equip:"崇仏誠心の鎧（祟仏誠心）／石切丸／明神鎌", rows:[
+      [2,"毒耐性","+10"],[3,"体力回復量","+10.0%"],[4,"捌き成功時に被ダメージ減少",""],[5,"ガードの気力","-8.0%"],
+      [6,"近接ダメージ（無傷）","+10.0%"],
+      [7,"ダメージ反映（毒耐性）","A",["ok","実測：毒耐性74で約+15.1%、85で約+16.0%、103で約+17.6%、141で約+20.9%。この7揃え自体に近接ダメージ（無傷）+10%も付く点に検証ページが注意しています"]]]},
+    {cat:"samurai", name:"武家政権の礎", tag:"サムライ・重装", equip:"鎌倉殿の鎧／髭切／鎌倉殿の弓", rows:[
+      [2,"武技の気力","-5.7%"],[3,"敵の風の蓄積","+10.0%"],[4,"常世の中で体力回復",""],
+      [5,"風ダメージを与えると霊力加算","C+",["none","未検証：霊力加算量の実測データなし"]],
+      [6,"近接ダメージ（常世内）","+12.0%"],
+      [7,"ダメージ反映（霊力）","A",["none","未検証：霊力参照の実測データなし"]]]},
+    {cat:"samurai", name:"天下の副将軍", tag:"サムライ・重装", equip:"副将軍の鎧／副将軍の手甲／副将軍の印籠", rows:[
+      [2,"崩し","+4"],[3,"武技の気力ダメージ","+3.8%"],[4,"追い討ち・組み討ちダメージ","+14.7%"],
+      [5,"連続攻撃で気力ダメージ増加","C+",["none","未検証：カウント系効果の実測データなし"]],
+      [6,"ダメージ反映（心）","C+",["ok","実測（能力値参照・共通）：参照能力値100で約+8.0%、150で約+9.5%"]],
+      [7,"攻防強化（手甲）","B−",["none","未検証：攻防強化はダメージ上昇率の実測データなし"]],
+      ["7+","近接攻撃の気力","-15.0%"]]},
+    {cat:"samurai", name:"加賀百万石の栄華", tag:"サムライ・重装", equip:"百万石の鎧／百万石の長槍", rows:[
+      [2,"獲得金","+4.0%"],[3,"仙薬ドロップ率","+8.0%"],
+      [4,"獲得金反映（幸運）","C",["none","未検証：獲得金反映の実測データなし"]],
+      [5,"攻撃反映（獲得金増加率）","C",["ref","C自体は未検証。B+の実測では獲得金増加率25〜30%で攻撃力約+15〜17%、増加率約204%（集財符込み）で約+33%、上限は約+34〜35%と見られています"]],
+      [6,"獲得金（窮地）","+25.0%"],["6+","気力回復速度（窮地）","+20.0%"]]},
+    // ===== ニンジャスタイル =====
+    {cat:"ninja", name:"伊賀忍びの長", tag:"ニンジャ・軽装", equip:"伊賀上忍装束／鬼牙鎖鎌／鬼泪村正", rows:[
+      [2,"回避行動の気力","-4.2%"],[3,"忍術ダメージ","+10.2%"],[4,"忍術命中で移動加速",""],
+      [5,"忍術が消費されない","+15.0%"],[6,"忍具術のダメージ","+18.0%"],[7,"忍術ゲージの加算量（忍具術）","+10.4%"]]},
+    {cat:"ninja", name:"下げ針の狙撃手", tag:"ニンジャ・軽装", equip:"下げ針撃ち装束一式／下げ針撃ちの手斧／下げ針撃ちの銃", rows:[
+      [2,"銃ダメージ","+10.0%"],[3,"敵を倒すと体力自動回復",""],[4,"矢弾が消費されない","+15.0%"],
+      [5,"矢弾命中で敵に被ダメージ増加","+10.0%"],[5,"矢弾命中で敵に移動低下","+10.0%"],
+      [6,"攻撃反映（銃ダメージ）","A",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]]]},
+    {cat:"ninja", name:"顕浄土真実", tag:"ニンジャ・軽装", equip:"聖人の旅装／聖人の錫杖", rows:[
+      [2,"薬の使用時に被ダメージ減少",""],[3,"近接ダメージ（地獄）","+10.0%"],[4,"常世祓いで被ダメージ減少",""],
+      [5,"効果持続力","+5"],
+      [6,"攻撃反映（智）","D+",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]]]},
+    {cat:"ninja", name:"悲劇の英雄", tag:"ニンジャ・軽装", equip:"御曹司落人装束／薄緑／蝉折の笛", rows:[
+      [2,"回避行動の気力","-4.2%"],[3,"忍術ダメージ","+10.2%"],[4,"見切り成功時に与ダメージ増加",""],[5,"見切り成功時に移動加速",""],
+      [6,"攻撃反映（心）","D+",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]],
+      ["6+","攻防強化（忍刀）","A",["none","未検証：攻防強化はダメージ上昇率の実測データなし"]]]},
+    {cat:"ninja", name:"弘法利生", tag:"ニンジャ・中装", equip:"弘法大師の僧衣／弘法大師の錫杖／弘法大師の数珠", rows:[
+      [2,"体力","+100"],[3,"近接ダメージ","+3.0%"],[4,"回避行動の気力","-25.0%"],[5,"効果持続力","+5"],
+      [6,"攻防強化（仕込棍）","B+",["none","未検証：攻防強化はダメージ上昇率の実測データなし"]],
+      [7,"攻撃反映（呪）","B+",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]]]},
+    {cat:"ninja", name:"風魔の威名", tag:"ニンジャ・中装", equip:"風魔頭領の忍装束／風魔頭領の手甲鉤", rows:[
+      [2,"幻術ダメージ（技）","D",["none","未検証：幻術ダメージ反映の実測データなし"]],
+      [3,"風の敵への気力ダメージ","+10.0%"],
+      [4,"敵からの気付かれにくさ","B+",["none","未検証：気付かれにくさの実測データなし"]],
+      [5,"幻術の状態異常蓄積","+8.0%"],[6,"風ダメージ","+12.0%"],["6+","近接攻撃の気力ダメージ","+10.0%"]]},
+    {cat:"ninja", name:"伊賀の末裔", tag:"ニンジャ・中装", equip:"最後の忍装束／最後の忍の旋棍", rows:[
+      [2,"背後攻撃ダメージ","+4.5%"],[3,"暗殺のダメージ","+3.1%"],[4,"忍術ダメージ","+5.0%"],
+      [5,"敵からの気付かれにくさ","C+",["none","未検証：気付かれにくさの実測データなし"]],
+      [6,"攻撃反映（敵からの気付かれにくさ）","D−",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]]]},
+    {cat:"ninja", name:"奇策縦横", tag:"ニンジャ・中装", equip:"奇兵隊長の装束／藤原貞安", rows:[
+      [2,"窮地で体力自動回復",""],
+      [3,"ダメージ反映（敏捷さ）","C−",["ref","C−自体は未検証。C+の実測では敏捷さBで約+2.6%、Aで約+2.7%、AAで約+3.6%（敏捷さDでは0%）"]],
+      [4,"ジャンプの気力","-10.0%"],[4,"矢弾命中で衰気",""],
+      [5,"ダメージ反映（有利効果の数）","D+",["ref","D+自体は未検証。C+の実測では有利効果5個で約+8.2%、10個で約+15.2%"]]]},
+    {cat:"ninja", name:"奸智の忠臣", tag:"ニンジャ・中装", equip:"平三の鎧／平三の手斧", rows:[
+      [2,"速い攻撃のダメージ","+3.5%"],[3,"近接攻撃の気力","-10.0%"],[4,"見切り成功時に移動加速",""],[5,"敵を倒すと気力回復増強",""],
+      [6,"攻撃反映（技）","D+",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]]]},
+    {cat:"ninja", name:"命運の一射", tag:"ニンジャ・中装", equip:"覇王撃ちの装束", rows:[
+      [2,"急所への自動照準",""],[3,"矢弾の急所命中ダメージ","+12.0%"],[4,"銃ダメージ","+11.0%"],
+      [5,"攻撃反映（銃ダメージ）","C+",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]]]},
+    {cat:"ninja", name:"絶景かな", tag:"ニンジャ・中装", equip:"万両義賊の鎧／万両義賊の手甲鉤", rows:[
+      [2,"滞空中の気力消費","-4.7%"],[3,"獲得金","+5.0%"],[4,"道術のダメージ","+5.5%"],
+      [5,"攻撃反映（剛）","C+",["none","未検証：攻撃反映はダメージ上昇率の実測データなし"]],
+      [6,"空中攻撃のダメージ","+12.0%"]]},
+    {cat:"ninja", name:"帝国の栄光", tag:"ニンジャ・中装", equip:"総督の装束一式／総督のサーベル", rows:[
+      [2,"霊力加算量","+8.0%"],
+      [3,"ダメージ反映（霊力）","B−",["none","未検証：霊力参照の実測データなし"]],
+      [4,"守護霊技命中時にアムリタゲージ加算","+15"],[5,"アムリタゲージの加算量","+25.0%"],[6,"近接ダメージで蓄霊転炎","（固有効果）",["none","未検証：行名の通り近接ダメージに連動する固有効果ですが、具体的に何が起こるか（上昇率・発動条件）の検証データは見つかりませんでした。似た名前の「霊力転炎」（怨憎蓋世7揃え：属性ダメージを与える時に霊力を消費する代わりに、与ダメージと状態異常の蓄積量が増加）とは別の効果です"]]]}
+    ];
+
+    var CONV_HTML = ''
+    + '<section class="conv-sec"><h2>ダメージ反映（能力値）― 等級×能力値の実測</h2>'
+    + '<p>参照する能力値（智で検証、体・心・技・呪でも差は1%未満で実用上ほぼ同じ）が高いほど上昇率が上がります。75→100で大きく伸び、100以降は鈍化します。下は「その能力値のときのダメージ上昇率」です。</p>'
+    + '<div class="kv"><span>等級 <b>C</b></span><span>能力値60：+3.5% ／ 100：<b>+7.0%</b> ／ 150：+8.4%</span></div>'
+    + '<div class="kv"><span>等級 <b>C+</b></span><span>能力値60：+4.0% ／ 100：<b>+8.0%</b> ／ 150：+9.5%</span></div>'
+    + '<div class="kv"><span>等級 <b>B−</b></span><span>能力値60：+6.0% ／ 100：<b>+10.1%</b> ／ 150：+11.5%</span></div>'
+    + '<div class="kv"><span>等級 <b>A−</b>（智・重ねがけ検証）</span><span>能力値60：+10.2% ／ 100：<b>+14.0%</b> ／ 150：+15.3%</span></div>'
+    + '<div class="kv"><span>等級 <b>A+</b>（武で検証）</span><span>能力値60：+13.2% ／ 100：<b>+17.0%</b> ／ 150：+18.6%</span></div>'
+    + '<div class="kv"><span>等級 <b>AA−</b>（武）</span><span>能力値100：<b>+18.9%</b> ／ 150：+20.3%</span></div>'
+    + '<div class="kv"><span>等級 <b>AA</b>（武）</span><span>能力値100：<b>+20.3%</b> ／ 150：+21.2%</span></div>'
+    + '<div class="kv"><span>等級 <b>AA+</b>（武）</span><span>能力値100：<b>+21.7%</b> ／ 150：+22.2%</span></div>'
+    + '<p class="note">等級が1段上がっても伸びは1〜2%程度のことが多く、同じ反映を2つ重ねる方が伸びる場合があります（検証ページの考察）。C−・Cは能力値60まで、B−は40まで上昇率が一定でした。</p></section>'
+
+    + '<section class="conv-sec"><h2>ダメージ反映（不利効果の数）</h2>'
+    + '<p>敵に付いている不利効果（デバフ）の個数で伸びます。</p>'
+    + '<div class="kv"><span><b>AAA</b>（マガツヒの恩寵7揃え）</span><span>1個+10% ／ 3個+20% ／ 5個+35% ／ 6個以上<b>+45%</b></span></div>'
+    + '<div class="kv"><span><b>A+</b>（七難八苦・検証ページ表記）</span><span>1個+5% ／ 3個+15% ／ 5個+30% ／ 6個以上<b>+40%</b></span></div>'
+    + '<p class="note">実戦で維持しやすいのは地獄・修羅符・逆炎の法など3個程度まで、というのが検証ページの見立てです。</p></section>'
+
+    + '<section class="conv-sec"><h2>その他の反映系・実測まとめ</h2>'
+    + '<div class="kv"><span>ダメージ反映（毒耐性）<b>A</b></span><span>毒耐性74：+15.1% ／ 103：+17.6% ／ 141：<b>+20.9%</b></span></div>'
+    + '<div class="kv"><span>ダメージ反映（有利効果の数）<b>C+</b></span><span>バフ3個：+6.2% ／ 5個：+8.2% ／ 10個：<b>+15.2%</b></span></div>'
+    + '<div class="kv"><span>ダメージ反映（アムリタゲージ）<b>A+</b></span><span>ゲージ50%：+5.5% ／ 100%：<b>+11.1%</b>（A−では100%でも+4.4%）</span></div>'
+    + '<div class="kv"><span>武技ダメージ反映（気力残量）<b>B+</b></span><span>気力実数403：+8.3% ／ 929：+13.8% ／ 1077：<b>+14.8%</b>（割合ではなく実数参照）</span></div>'
+    + '<div class="kv"><span>ダメージ反映（陰陽術術力）<b>C</b></span><span>術力304：+2.7% ／ 622：<b>+5.9%</b>（B+でも622で+6.3%と小さめ）</span></div>'
+    + '<div class="kv"><span>ダメージ反映（敏捷さ）<b>C+</b></span><span>敏捷さB：+2.6% ／ A：+2.7% ／ AA：<b>+3.6%</b>（Dでは0%）</span></div>'
+    + '<div class="kv"><span>ダメージ反映（装備の重さ）<b>C</b></span><span>重量20：+2.3% ／ 30：+2.7% ／ 35：<b>+2.9%</b>（等級1段差は約0.1%）</span></div>'
+    + '<div class="kv"><span>攻撃反映（獲得金増加率）<b>B+</b></span><span>増加率25.6%：+15.5% ／ 55.3%：+23.6% ／ 204%：+33.3%（上限<b>約+34〜35%</b>）</span></div>'
+    + '<p class="note">複数のダメージ反映は個別に乗算されず、同じ枠で加算されてから反映されると考えられています（検証ページの考察）。</p></section>'
+
+    + '<section class="conv-sec"><h2>参考：陰陽術の札の実測（揃え効果ではありません）</h2>'
+    + '<p>揃え効果と組み合わせて使うことが多いため、検証ページから転記します。陰陽術術力622のときの値です。</p>'
+    + '<div class="kv"><span>修羅符</span><span>ダメージ上昇 <b>約+52%</b>（術力10では+40%）</span></div>'
+    + '<div class="kv"><span>剛力符</span><span>ダメージ上昇 <b>約+21%</b>（術力10では+15%）</span></div>'
+    + '<div class="kv"><span>背水符</span><span>ダメージ上昇 <b>約+112%</b>（術力10では+51%）</span></div>'
+    + '<div class="kv"><span>克金符</span><span>対象の防御力低下 <b>20%</b>（術力によらず一定）</span></div>'
+    + '<div class="kv"><span>漏活符</span><span>与ダメージの<b>30%</b>分の体力を回復（術力によらず一定）</span></div>'
+    + '</section>'
+
+    + '<section class="conv-sec"><h2>固有効果の％目安と仕組み</h2>'
+    + '<p>名前だけ表示される固有効果のうち、％が検証されているものと、仕組みが本体のものをまとめます。各セットの行にも同じ内容を付けています。</p>'
+    + '<div class="kv"><span><b>多芸多才</b>（二天一流7揃え）</span><span>異なる武技を当てるたびカウント+1（上限9）。1カウント約<b>+4%</b>、9カウント時は10カウント分で約<b>+40%</b>。効果時間はカウント1で約45秒、進むごとに約5秒短縮</span></div>'
+    + '<div class="kv"><span><b>多芸の真髄</b>（スサノオ7揃え）</span><span>多芸多才の強化版。個人検証ではカウント1で約<b>+25%</b>、カウント5で約<b>+45%</b>（参考値）</span></div>'
+    + '<div class="kv"><span><b>回復のカウントで与ダメージ増加</b>（布袋尊7揃え）</span><span>体力自動回復のカウントが多いほど与ダメージ増加。個人検証では2カウントで約<b>+9%</b>（参考値）。回復量自体は上限6カウントで最大体力の約4%</span></div>'
+    + '<div class="kv"><span><b>守りの芸</b>（弁才天3揃え）</span><span>捌き・見切り成功でも多芸多才のカウントが進む（％ではなく仕組みの効果）</span></div>'
+    + '<div class="kv"><span><b>多芸敏活</b>（弁才天7揃え）</span><span>多芸多才のカウント数に応じて武技の気力消費が減少。軽減率の実測なし（未検証）</span></div>'
+    + '<div class="kv"><span><b>黄泉還り</b>（イザナミ6揃え）／<b>奥義両立（二刀）</b>（二天一流5揃え）／<b>不利効果の複写（窮地）</b>（七難八苦7揃え）</span><span>いずれも％で表す性質ではない仕組み系。内容は各セットの行に書いています</span></div>'
+    + '</section>'
+
+    + '<section class="conv-sec"><h2>未検証のままにしているもの</h2>'
+    + '<p>「攻撃反映」「防御反映」「攻防強化」「体力吸収（等級）」「状態異常蓄積（等級）」などは、ダメージ上昇率（%）の実測データが検証ページに無いため、このページでも数字を作っていません。固有効果でも「多芸敏活」の気力軽減率、「満ち潮のごとし」の上昇率、「表裏剣」「蓄霊転炎」の内容、「詰めの巧み」の係数は同様に未検証です。各セットの行に「未検証」と表示しています。ダメージ反映の数字や前作『仁王2』の係数は、仕組みが違うため流用していません。</p></section>';
+
+    var listEl = document.getElementById('list');
+    var convEl = document.getElementById('conv');
+    var countEl = document.getElementById('count');
+    var emptyEl = document.getElementById('empty');
+    var qEl = document.getElementById('q');
+    var reflectEl = document.getElementById('onlyReflect');
+    var bulkEl = document.getElementById('bulk');
+    var curTab = 'all';
+    var openKeys = {};
+    var uid = 0;
+    convEl.innerHTML = CONV_HTML;
+
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function isGradeRow(r){ return /^[A-D]{1,3}[+−-]?\s*※?$/.test(r[2] || ''); }
+    function hasReflect(set){ return set.rows.some(function(r){ return !!r[3] && isGradeRow(r); }); }
+    function setText(set){
+      var t = set.name + ' ' + set.tag + ' ' + set.equip;
+      set.rows.forEach(function(r){ t += ' ' + r[1] + ' ' + r[2] + (r[3] ? ' ' + r[3][1] : ''); });
+      return t;
+    }
+    function badge(est){
+      if(!est) return '';
+      if(est[0]==='ok') return '<span class="badge b-ok">実測あり</span> ';
+      if(est[0]==='ref') return '<span class="badge b-ref">参考値</span> ';
+      if(est[0]==='mech') return '<span class="badge b-mech">仕組み</span> ';
+      return '<span class="badge b-none">未検証</span> ';
+    }
+    function render(){
+      var isConv = (curTab === 'conv');
+      convEl.hidden = !isConv;
+      listEl.hidden = isConv;
+      bulkEl.hidden = isConv;
+      var q = qEl.value.trim();
+      if(isConv){
+        countEl.textContent = '％換算表：検証ページ（神攻略wiki）の実測値を、条件が分かる形で並べ直したものです。';
+        emptyEl.hidden = true;
+        return;
+      }
+      var shown = 0;
+      var html = '';
+      SETS.forEach(function(set){
+        if(curTab !== 'all' && set.cat !== curTab) return;
+        if(reflectEl.checked && !hasReflect(set)) return;
+        if(q && setText(set).indexOf(q) === -1) return;
+        shown++;
+        html += '<article class="card"><div class="card-head"><span class="card-name">' + esc(set.name) + '</span>'
+          + '<span class="tag' + (set.cat==='grace' ? ' grace' : '') + '">' + esc(set.tag) + '</span></div>'
+          + '<p class="equip">対応装備：' + esc(set.equip) + '</p><div class="rows">';
+        set.rows.forEach(function(r){
+          var key = set.name + '|' + r[0] + '|' + r[1];
+          var open = !!openKeys[key];
+          var pid = 'acc-' + (++uid);
+          html += '<div class="row"><div class="pcs">' + esc(r[0]) + '</div><div class="row-main">'
+            + '<button type="button" class="eff-btn" data-key="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + pid + '">'
+            + '<span class="eff">' + esc(r[1]) + '</span>'
+            + (r[2] ? '<span class="val">　' + esc(r[2]) + '</span>' : '')
+            + '<span class="chev" aria-hidden="true">▾</span></button>'
+            + '<div class="detail" id="' + pid + '"' + (open ? '' : ' hidden') + '>';
+          if(r[3]){
+            html += '<span class="est">' + badge(r[3]) + esc(r[3][1]) + '</span>';
+          } else if(r[2]){
+            html += '<span class="detail-none">ゲーム内表記の値そのままの効果です。この効果についての％目安や仕組みの追加情報はありません。</span>';
+          } else {
+            html += '<span class="detail-none">ゲーム内表記のみの効果です。この効果についての％目安や仕組みの追加情報はありません。</span>';
+          }
+          html += '</div></div></div>';
+        });
+        html += '</div></article>';
+      });
+      listEl.innerHTML = html;
+      emptyEl.hidden = shown > 0;
+      bulkEl.hidden = shown === 0;
+      countEl.textContent = shown + ' 件のセットを表示中（全 ' + SETS.length + ' 件）';
+    }
+    document.querySelectorAll('.tab').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        document.querySelectorAll('.tab').forEach(function(b){ b.setAttribute('aria-selected','false'); });
+        btn.setAttribute('aria-selected','true');
+        curTab = btn.getAttribute('data-tab');
+        render();
+      });
+    });
+    listEl.addEventListener('click', function(e){
+      var btn = e.target.closest ? e.target.closest('.eff-btn') : null;
+      if(!btn) return;
+      var panel = document.getElementById(btn.getAttribute('aria-controls'));
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+      if(panel) panel.hidden = open;
+      var key = btn.getAttribute('data-key');
+      if(open){ delete openKeys[key]; } else { openKeys[key] = true; }
+    });
+    function setAll(open){
+      listEl.querySelectorAll('.eff-btn').forEach(function(btn){
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var panel = document.getElementById(btn.getAttribute('aria-controls'));
+        if(panel) panel.hidden = !open;
+        var key = btn.getAttribute('data-key');
+        if(open){ openKeys[key] = true; } else { delete openKeys[key]; }
+      });
+    }
+    document.getElementById('openAll').addEventListener('click', function(){ setAll(true); });
+    document.getElementById('closeAll').addEventListener('click', function(){ setAll(false); });
+    qEl.addEventListener('input', render);
+    reflectEl.addEventListener('change', render);
+    render();
+    </script>
+  </body>
+</html>
