@@ -290,7 +290,7 @@
             class="px-2.5 py-1.5 rounded-full text-[11px] font-black border bg-navy-950 border-slate-700 text-slate-300 active:scale-[0.96]">状態：作りたい（タップで切替）</button>
           <button id="monster-size-btn" type="button" onclick="toggleActiveMonsterSize()"
             aria-label="サイズ切替（タップでSとLが切り替わります）"
-            class="w-9 h-9 rounded-full text-sm font-black border bg-navy-950 border-slate-600 text-slate-200 active:scale-[0.96] flex items-center justify-center shrink-0">S</button>
+            class="px-2.5 py-1.5 rounded-full text-[11px] font-black border bg-navy-950 border-slate-600 text-slate-200 active:scale-[0.96]">S</button>
           <span id="monster-primary-badge" class="px-2.5 py-1.5 rounded-full text-[11px] font-black border bg-navy-950 border-amber-500/50 text-amber-300">攻撃</span>
           <span id="monster-progress" class="px-2.5 py-1.5 rounded-full text-[11px] font-black border bg-navy-950 border-slate-700 text-amber-300">準備 0/6</span>
         </div>
@@ -500,7 +500,7 @@
 
   <!-- ==================== 調べ物ライブラリ画面 ==================== -->
   <div id="view-library" class="hidden">
-    <div class="safe-top bg-navy-900 border-b border-slate-800">
+    <div class="sticky top-0 z-40 safe-top bg-navy-900 border-b border-slate-800 shadow-lg">
       <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center gap-2">
         <button type="button" onclick="goBackFromLibrary()"
           class="shrink-0 h-9 px-3 rounded-xl bg-navy-800 border border-slate-700 text-xs font-black text-slate-200 active:scale-[0.95]">← 戻る</button>
@@ -3356,6 +3356,21 @@
       startNewMonster(null);
     }
 
+    // 画面下に短く表示される通知（トースト）
+    function showToast(message) {
+      let el = document.getElementById('app-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'app-toast';
+        el.className = 'fixed left-1/2 bottom-24 z-[70] -translate-x-1/2 px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-900 text-xs font-black shadow-2xl border border-slate-300 transition-opacity duration-300 pointer-events-none';
+        document.body.appendChild(el);
+      }
+      el.textContent = message;
+      el.style.opacity = '1';
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+    }
+
     // 編成リスト側の操作でモンスターを複製する（コピー先は常に未所属）
     function duplicateRecipe(id, event) {
       if (event) event.stopPropagation();
@@ -3370,6 +3385,7 @@
       persistRecipesToStorage();
       renderSavedRecipes();
       renderSummaryBar();
+      showToast('コピーしました');
     }
 
     // 下書き（未保存の編集内容）を新規モンスターとして開く（開いただけでは保存しない）
@@ -3457,7 +3473,7 @@
             }">準備 ${done}/6</span>
             <button type="button" onclick="toggleRecipeSize('${rec.id}', event)"
               aria-label="サイズ切替（タップでSとLが切り替わります）"
-              class="w-8 h-8 rounded-full text-[11px] font-black border bg-navy-950 border-slate-600 text-slate-200 active:scale-[0.96] flex items-center justify-center shrink-0">${size}</button>
+              class="px-2 py-0.5 rounded-full text-[10px] font-black border bg-navy-950 border-slate-600 text-slate-200 active:scale-[0.96]">${size}</button>
             <button type="button" onclick="duplicateRecipe('${rec.id}', event)"
               class="px-2 py-0.5 rounded-full text-[10px] font-black border bg-navy-950 border-slate-600 text-slate-200 active:scale-[0.96]">コピー</button>
             ${inParty ? `
