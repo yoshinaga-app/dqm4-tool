@@ -764,5 +764,26 @@
     reflectEl.addEventListener('change', render);
     render();
     </script>
+  <!-- ホーム画面アプリ（standalone）で開いた時は、同一サイト内のページ移動をアプリの枠の中で完結させる -->
+  <script>
+    (function () {
+      if (!window.navigator.standalone) return;
+      document.addEventListener('click', function (event) {
+        var target = event.target;
+        var anchor = target && target.closest ? target.closest('a[href]') : null;
+        if (!anchor) return;
+        if (anchor.hasAttribute('download')) return;
+        var linkTarget = anchor.getAttribute('target');
+        if (linkTarget && linkTarget !== '_self') return;
+        var href = anchor.getAttribute('href');
+        if (!href || href.charAt(0) === '#') return;
+        var url;
+        try { url = new URL(href, window.location.href); } catch (e) { return; }
+        if (url.origin !== window.location.origin) return;
+        event.preventDefault();
+        window.location.href = url.href;
+      });
+    })();
+  </script>
   </body>
 </html>
