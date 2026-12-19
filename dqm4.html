@@ -80,7 +80,7 @@
         radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
         radial-gradient(circle at 80% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
       min-height: 100dvh;
-      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     /* セーフエリア対応 */
@@ -148,9 +148,10 @@
     }
 
     /* iOS: フォーカス時の自動ズーム防止（モーダル内テキスト入力は16px以上にする） */
-    #recipe-modal input[type="text"],
     #node-memo-modal input[type="text"],
-    #skill-picker-modal input[type="text"] {
+    #skill-picker-modal input[type="text"],
+    #view-home input[type="text"],
+    #view-monster input[type="text"] {
       font-size: 16px;
     }
   </style>
@@ -158,51 +159,149 @@
 <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
 
 
-  <!-- ==================== 上部スティッキー・サマリーバー ==================== -->
-  <header class="sticky top-0 z-40 safe-top bg-navy-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
-    <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-stretch gap-2">
-      <button onclick="handleSummaryTap()" type="button"
-        class="flex-1 min-w-0 text-left flex items-center justify-between gap-2 rounded-xl bg-navy-800/90 border border-slate-700/80 px-2.5 py-2 active:scale-[0.99] transition-transform">
-        <!-- 左：選択中の目標 -->
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="sum-fam-icon" class="text-xl leading-none shrink-0">👑</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span id="sum-fam-name" class="text-xs font-extrabold text-white truncate">？？？系</span>
-              <span id="sum-rank" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 shrink-0">X</span>
-              <span id="sum-plus" class="text-[11px] font-bold text-amber-300 shrink-0">+100</span>
-              <span id="sum-size" class="hidden text-[10px] font-black px-1.5 py-0.5 rounded bg-sky-500 text-slate-950 shrink-0">S</span>
-            </div>
-            <div id="sum-mode-label" class="text-[10px] text-slate-400 truncate mt-0.5">作り直し配合・タップで結果へ</div>
-          </div>
+  <!-- ==================== トップ画面（パーティーを作る／選ぶ） ==================== -->
+  <div id="view-home">
+    <div class="safe-top bg-navy-900 border-b border-slate-800">
+      <div class="max-w-2xl mx-auto px-3 py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-base font-black text-white leading-tight">👥 DQM4 パーティー編成</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">対戦用パーティーを作って、モンスター1体ずつ配合表メモを付けよう</div>
         </div>
-      </button>
-
-      <!-- ポータルへ戻るボタン -->
-      <a href="index.html"
-        aria-label="ホームに戻る"
-        class="shrink-0 min-w-[64px] px-3 py-1.5 rounded-xl bg-navy-800/90 border border-slate-700/80 flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition-all no-underline">
-        <span class="text-xl leading-none">🏠</span>
-        <span class="text-[10px] font-black text-slate-200 leading-none">ホーム</span>
-      </a>
-
-      <!-- 右端：マイレシピ一覧を開くボタン -->
-      <button id="header-recipe-btn" type="button" onclick="openRecipeModal()"
-        aria-label="パーティーとマイレシピを開く"
-        class="shrink-0 min-w-[76px] px-3.5 py-1.5 rounded-xl bg-navy-800/90 border border-slate-700/80 flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition-all">
-        <span class="text-xl leading-none">📁</span>
-        <span id="header-recipe-count" class="text-[11px] font-black text-amber-300 leading-none">0体</span>
-      </button>
+        <a href="index.html"
+          aria-label="ポータルへ戻る"
+          class="shrink-0 px-3 py-2 rounded-xl bg-navy-800 border border-slate-700 flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition-all no-underline">
+          <span class="text-lg leading-none">🏠</span>
+          <span class="text-[9px] font-black text-slate-200 leading-none">ポータルへ戻る</span>
+        </a>
+      </div>
     </div>
-  </header>
 
-  <!-- ==================== メインコンテナ ==================== -->
-  <main class="max-w-2xl mx-auto px-3 pt-3 pb-6">
+    <main class="max-w-2xl mx-auto px-3 pt-3 pb-6 space-y-4">
+      <!-- パーティーを作る -->
+      <div class="bg-navy-800/90 border border-indigo-400/40 rounded-2xl p-3.5 shadow-md space-y-2.5">
+        <h2 class="text-xs font-extrabold text-indigo-300 tracking-wider">パーティーを作る</h2>
+        <div class="flex items-center gap-1.5">
+          <input id="party-name-input" type="text" maxlength="24" placeholder="パーティー名（空欄なら パーティー1 など自動）"
+            class="flex-1 min-w-0 h-11 px-3 rounded-xl bg-navy-950 border border-slate-700 font-bold text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400" />
+          <button type="button" onclick="createParty()"
+            class="h-11 px-4 rounded-xl bg-indigo-500 text-white text-xs font-black active:scale-[0.96] shrink-0">👥 作成</button>
+        </div>
+      </div>
 
-    <!-- ================================================================ -->
-    <!-- ビュー1：配合設定タブ                                             -->
-    <!-- ================================================================ -->
-    <section id="view-setup" class="space-y-4">
+      <!-- パーティーを選ぶ -->
+      <div class="space-y-2">
+        <h2 class="text-xs font-extrabold text-amber-400 tracking-wider px-0.5">パーティーを選ぶ</h2>
+        <div id="home-party-list" class="space-y-2">
+          <!-- JSで生成 -->
+        </div>
+      </div>
+
+      <!-- 未保存の下書き（ある時だけ表示） -->
+      <div id="home-draft-box" class="hidden">
+        <!-- JSで生成 -->
+      </div>
+
+      <!-- 未所属のモンスター（ある時だけ表示） -->
+      <div id="home-unassigned-box" class="hidden">
+        <!-- JSで生成 -->
+      </div>
+
+      <!-- 調べ物ライブラリへの入口 -->
+      <button type="button" onclick="openLibrary()"
+        class="w-full rounded-2xl bg-navy-800/90 border border-slate-700/70 p-3.5 shadow-md flex items-center gap-3 text-left active:scale-[0.99] transition-transform">
+        <span class="text-2xl leading-none">📚</span>
+        <span class="min-w-0">
+          <span class="block text-xs font-black text-white">調べ物ライブラリ</span>
+          <span class="block text-[10px] text-slate-400 mt-0.5">耐性カバー早見表・スキル進化表（おまけ機能）</span>
+        </span>
+        <span class="ml-auto text-slate-400 text-sm font-black shrink-0">→</span>
+      </button>
+
+      <p class="text-center text-[10px] text-slate-600 pt-1">DQM4 系統ボーナス最適化ツール</p>
+    </main>
+  </div>
+
+  <!-- ==================== パーティー編成画面 ==================== -->
+  <div id="view-party" class="hidden">
+    <div class="sticky top-0 z-40 safe-top bg-navy-900 border-b border-slate-800 shadow-lg">
+      <div class="max-w-2xl mx-auto px-3 py-2.5">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="goBackFromParty()"
+            class="shrink-0 h-9 px-3 rounded-xl bg-navy-800 border border-slate-700 text-xs font-black text-slate-200 active:scale-[0.95]">← 戻る</button>
+          <div class="flex-1 min-w-0">
+            <div id="party-screen-name" class="text-sm font-black text-white truncate">パーティー</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="party-screen-pips" class="flex items-center gap-0.5"></span>
+              <span id="party-screen-slots" class="text-[10px] font-bold text-slate-300">0/4枠・0体</span>
+            </div>
+          </div>
+          <button type="button" onclick="renameCurrentParty(event)"
+            class="px-2.5 py-1.5 rounded-lg bg-navy-800 border border-slate-600 text-[10px] font-extrabold text-slate-200 active:scale-[0.96] shrink-0">名前変更</button>
+          <button type="button" onclick="deleteCurrentParty(event)"
+            class="px-2.5 py-1.5 rounded-lg bg-navy-800 border border-slate-600 text-[10px] font-extrabold text-slate-400 hover:text-red-400 active:scale-[0.96] shrink-0">削除</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="max-w-2xl mx-auto px-3 pt-3 pb-6 space-y-3">
+      <p class="text-[10px] text-slate-400 px-0.5">モンスターをタップすると、そのモンスター専用の配合表メモが開きます</p>
+      <div id="party-members-list" class="space-y-2">
+        <!-- JSで生成 -->
+      </div>
+      <div id="party-add-box">
+        <!-- JSで生成 -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== モンスター画面（専用メモ＆配合検索） ==================== -->
+  <div id="view-monster" class="hidden">
+    <div class="safe-top bg-navy-900 border-b border-slate-800">
+      <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center gap-2">
+        <button type="button" onclick="goBackFromMonster()"
+          class="shrink-0 h-9 px-3 rounded-xl bg-navy-800 border border-slate-700 text-xs font-black text-slate-200 active:scale-[0.95]">← 戻る</button>
+        <div class="min-w-0">
+          <div class="text-sm font-black text-white leading-tight">モンスターのメモ</div>
+          <div id="monster-screen-sub" class="text-[10px] text-slate-400 truncate">—</div>
+        </div>
+      </div>
+    </div>
+
+    <main class="max-w-2xl mx-auto px-3 pt-3 pb-6 space-y-4">
+      <!-- モンスター情報（名前・サイズ・状態・所属） -->
+      <div class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-2.5">
+        <div class="space-y-1">
+          <label for="monster-name-input" class="text-[11px] font-extrabold text-slate-300">モンスター名</label>
+          <input id="monster-name-input" type="text" maxlength="24" placeholder="例：ダークドレアム"
+            oninput="onMonsterNameInput(this.value)"
+            class="w-full h-11 px-3 rounded-xl bg-navy-950 border border-slate-700 font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="monster-status-btn" type="button" onclick="cycleActiveMonsterStatus()"
+            class="px-2.5 py-1.5 rounded-full text-[11px] font-black border bg-navy-950 border-slate-700 text-slate-300 active:scale-[0.96]">状態：作りたい（タップで切替）</button>
+          <button id="monster-size-btn" type="button" onclick="toggleActiveMonsterSize()"
+            class="px-2.5 py-1.5 rounded-full text-[11px] font-black border bg-navy-950 border-slate-600 text-slate-200 active:scale-[0.96]">サイズ：S（1枠）→ Lに変更</button>
+          <span id="monster-progress" class="px-2.5 py-1.5 rounded-full text-[11px] font-black border bg-navy-950 border-slate-700 text-amber-300">準備 0/6</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-extrabold text-slate-300 shrink-0">所属パーティー</span>
+          <select id="monster-party-select" onchange="onMonsterPartyChange(this)"
+            class="flex-1 min-w-0 h-9 px-2 rounded-xl bg-navy-950 border border-slate-700 text-xs font-bold text-slate-200">
+            <option value="">未所属</option>
+          </select>
+        </div>
+        <p class="text-[10px] text-slate-500">変更は自動で、このモンスターにだけ保存されます</p>
+      </div>
+
+      <!-- サブタブ（条件設定／配合表・結果） -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="mtab-setup" type="button" onclick="switchTab('setup')"
+          class="h-11 rounded-xl border text-xs font-black transition-all active:scale-[0.97] bg-navy-800 border-slate-700 text-slate-300">⚙️ 条件設定（配合検索）</button>
+        <button id="mtab-result" type="button" onclick="switchTab('result')"
+          class="h-11 rounded-xl border text-xs font-black transition-all active:scale-[0.97] bg-navy-800 border-slate-700 text-slate-300">🌳 配合表・結果</button>
+      </div>
+
+<section id="view-setup" class="space-y-4">
 
       <!-- 1. 作りたいモンスターの系統 -->
       <div class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-2.5">
@@ -295,10 +394,7 @@
 
     </section>
 
-    <!-- ================================================================ -->
-    <!-- ビュー2：家系図・結果タブ                                         -->
-    <!-- ================================================================ -->
-    <section id="view-result" class="hidden space-y-4">
+<section id="view-result" class="hidden space-y-4">
 
       <!-- 候補切り替えピル -->
       <div id="candidate-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
@@ -334,7 +430,7 @@
             </button>
             <button id="quick-save-recipe-btn" type="button" onclick="saveCurrentRecipe(true)"
               class="text-[10px] font-black text-slate-950 px-2.5 py-1 rounded-lg bg-amber-500 border border-amber-300 active:scale-[0.96] transition-colors">
-              ＋ 保存
+              ＋ 上書き保存
             </button>
           </div>
         </div>
@@ -405,11 +501,31 @@
       </div>
 
     </section>
+    </main>
+  </div>
 
-    <!-- ================================================================ -->
-    <!-- ビュー3：耐性カバータブ（ガードSP 耐性カバー早見チェッカー）      -->
-    <!-- ================================================================ -->
-    <section id="view-ref" class="hidden space-y-4">
+  <!-- ==================== 調べ物ライブラリ画面 ==================== -->
+  <div id="view-library" class="hidden">
+    <div class="safe-top bg-navy-900 border-b border-slate-800">
+      <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center gap-2">
+        <button type="button" onclick="goBackFromLibrary()"
+          class="shrink-0 h-9 px-3 rounded-xl bg-navy-800 border border-slate-700 text-xs font-black text-slate-200 active:scale-[0.95]">← 戻る</button>
+        <div class="min-w-0">
+          <div class="text-sm font-black text-white leading-tight">📚 調べ物ライブラリ</div>
+          <div class="text-[10px] text-slate-400">耐性カバー早見表・スキル進化表</div>
+        </div>
+      </div>
+    </div>
+
+    <main class="max-w-2xl mx-auto px-3 pt-3 pb-6 space-y-4">
+      <div class="grid grid-cols-2 gap-2">
+        <button id="ltab-ref" type="button" onclick="switchTab('ref')"
+          class="h-11 rounded-xl border text-xs font-black transition-all active:scale-[0.97] bg-navy-800 border-slate-700 text-slate-300">🛡️ 耐性カバー</button>
+        <button id="ltab-skills" type="button" onclick="switchTab('skills')"
+          class="h-11 rounded-xl border text-xs font-black transition-all active:scale-[0.97] bg-navy-800 border-slate-700 text-slate-300">📖 スキル進化表</button>
+      </div>
+
+<section id="view-ref" class="hidden space-y-4">
 
       <div class="bg-gradient-to-br from-navy-800/95 via-emerald-950/25 to-navy-800/95 border border-emerald-500/40 rounded-2xl p-3.5 shadow-md space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -448,10 +564,7 @@
 
     </section>
 
-    <!-- ================================================================ -->
-    <!-- ビュー4：スキルタブ（組み合わせ＆内容・共闘限定表示）             -->
-    <!-- ================================================================ -->
-    <section id="view-skills" class="hidden space-y-4">
+<section id="view-skills" class="hidden space-y-4">
 
       <!-- 1. 検索＆カテゴリフィルタ -->
       <div class="bg-navy-800/90 border border-slate-700/70 rounded-2xl p-3.5 shadow-md space-y-3">
@@ -565,98 +678,10 @@
       </div>
 
     </section>
-
-  </main>
-
-  <!-- ==================== 画面下部 固定タブバー（ボトムナビ） ==================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 safe-bottom bg-navy-900/95 backdrop-blur-md border-t border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
-    <div class="max-w-2xl mx-auto grid grid-cols-4 h-16">
-      <button id="nav-setup" type="button" onclick="switchTab('setup')"
-        class="flex flex-col items-center justify-center gap-1 text-amber-400 transition-colors active:scale-[0.95]">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-        </svg>
-        <span class="text-[10px] font-extrabold">配合設定</span>
-      </button>
-      <button id="nav-result" type="button" onclick="switchTab('result')"
-        class="flex flex-col items-center justify-center gap-1 text-slate-400 transition-colors active:scale-[0.95]">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-        </svg>
-        <span class="text-[10px] font-extrabold">家系図・結果</span>
-      </button>
-      <button id="nav-ref" type="button" onclick="switchTab('ref')"
-        class="flex flex-col items-center justify-center gap-1 text-slate-400 transition-colors active:scale-[0.95]">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-        </svg>
-        <span class="text-[10px] font-extrabold">耐性カバー</span>
-      </button>
-      <button id="nav-skills" type="button" onclick="switchTab('skills')"
-        class="flex flex-col items-center justify-center gap-1 text-slate-400 transition-colors active:scale-[0.95]">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.747 0-3.332.477-4.5 1.253" />
-        </svg>
-        <span class="text-[10px] font-extrabold">スキル</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ==================== マイレシピ一覧ボトムシート ==================== -->
-  <div id="recipe-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4"
-    onclick="if (event.target === this) closeRecipeModal()">
-    <div class="w-full max-w-md bg-navy-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-4 pb-6 sm:pb-5 shadow-2xl space-y-3.5 safe-bottom max-h-[85dvh] flex flex-col">
-      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800 shrink-0">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-xl leading-none">👥</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-black text-white">パーティー＆マイレシピ</span>
-              <span id="recipe-modal-count" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300">0組・0体</span>
-            </div>
-            <div class="text-[10px] text-slate-400">パーティーを組んで、モンスターのプランを保存・切替</div>
-          </div>
-        </div>
-        <button type="button" onclick="closeRecipeModal()"
-          class="w-9 h-9 rounded-xl bg-navy-800 border border-slate-700 text-slate-300 font-black text-sm active:scale-[0.95] shrink-0">✕</button>
-      </div>
-
-      <!-- 保存フォーム（編集中は上書きが主、新規は明示ボタン） -->
-      <div class="space-y-1.5 shrink-0">
-        <div class="flex items-center gap-1.5">
-          <input id="recipe-name-input" type="text" maxlength="24" placeholder="モンスター名メモ（例: ダークドレアム）"
-            class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-navy-950 border border-slate-700 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
-          <button id="recipe-save-btn" type="button" onclick="saveCurrentRecipe()"
-            class="h-10 px-3.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black active:scale-[0.96] shrink-0">＋ 保存</button>
-        </div>
-        <div id="save-as-new-row" class="hidden items-center justify-between gap-2 pl-0.5">
-          <span class="text-[10px] text-slate-400">保存ボタンは編集中のモンスターへの上書きです</span>
-          <button id="recipe-save-as-new-btn" type="button" onclick="saveCurrentRecipe(false, true)"
-            class="px-2.5 py-1 rounded-lg bg-navy-800 border border-slate-600 text-[10px] font-extrabold text-slate-200 active:scale-[0.96] shrink-0">別モンスターとして新規保存</button>
-        </div>
-        <div id="save-party-row" class="hidden items-center justify-between gap-2 pl-0.5">
-          <span id="save-party-note" class="text-[10px] font-bold text-indigo-300"></span>
-          <button type="button" onclick="clearNewRecipeParty(event)"
-            class="px-2 py-0.5 rounded-lg bg-navy-800 border border-slate-600 text-[10px] font-extrabold text-slate-300 active:scale-[0.96] shrink-0">やめる</button>
-        </div>
-      </div>
-
-      <!-- パーティー作成フォーム -->
-      <div class="flex items-center gap-1.5 shrink-0 pt-2.5 border-t border-slate-800">
-        <input id="party-name-input" type="text" maxlength="24" placeholder="新しいパーティー名（例: 対戦用A）"
-          class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-navy-950 border border-slate-700 text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400" />
-        <button type="button" onclick="createParty()"
-          class="h-10 px-3.5 rounded-xl bg-indigo-500/25 border border-indigo-400/60 text-indigo-100 text-xs font-black active:scale-[0.96] shrink-0">👥 作成</button>
-      </div>
-
-      <!-- パーティー＆保存済みモンスター一覧（縦スクロール） -->
-      <div id="saved-recipes-list" class="space-y-2.5 overflow-y-auto pr-0.5 flex-1 min-h-[120px]">
-        <!-- JSで生成 -->
-      </div>
-    </div>
+    </main>
   </div>
 
-  <!-- ==================== 家系図ノード メモ編集ボトムシート ==================== -->
+<!-- ==================== 家系図ノード メモ編集ボトムシート ==================== -->
   <div id="node-memo-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
     onclick="if (event.target === this) closeNodeMemoModal()">
     <div class="w-full max-w-md bg-navy-900 border border-slate-700 rounded-3xl p-4 pb-5 shadow-2xl space-y-3.5 max-h-[88dvh] overflow-y-auto">
@@ -737,10 +762,12 @@
     </div>
   </div>
 
-  <!-- ==================== スマホ対応 スキル選択ピッカー ==================== -->
-  <div id="skill-picker-modal" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
+  
+
+<!-- ==================== スマホ対応 スキル選択ピッカー ==================== -->
+  <div id="skill-picker-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
     onclick="if (event.target === this) closeSkillPicker()">
-    <div class="w-full max-w-md bg-navy-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-4 pb-6 sm:pb-5 shadow-2xl space-y-3 safe-bottom max-h-[82dvh] flex flex-col">
+    <div class="w-full max-w-md bg-navy-900 border border-slate-700 rounded-3xl p-4 pb-5 shadow-2xl space-y-3 max-h-[82dvh] flex flex-col">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800 shrink-0">
         <div class="min-w-0">
           <div id="skill-picker-title" class="text-sm font-black text-white">スキルを選択</div>
@@ -766,7 +793,6 @@
       </div>
     </div>
   </div>
-
   <script>
     // =========================================================================
     // 1. マスターデータ定義
@@ -1616,6 +1642,13 @@
       pickerTarget: null, // { type: 'goal' | 'node', idx: 0 | 1 | 2 }
       pickerQuery: '',
       pickerCat: 'all',
+      // v4 画面遷移の状態
+      screen: 'home', // 'home' | 'party' | 'monster' | 'library'
+      currentPartyId: null,
+      libraryTab: 'ref', // 'ref' | 'skills'
+      hasDraft: false,
+      _wipRecipeId: null,
+      _wipHadContent: false,
     };
 
     const NODE_ROLE_LABELS = {
@@ -1930,100 +1963,201 @@
     // =========================================================================
     // 4. ナビゲーション＆上部サマリーバー
     // =========================================================================
-    function switchTab(tab) {
-      state.activeTab = tab;
-      const views = ['setup', 'result', 'ref', 'skills'];
-      views.forEach(v => {
-        const secEl = document.getElementById(`view-${v}`);
-        const navEl = document.getElementById(`nav-${v}`);
-        if (secEl) secEl.classList.toggle('hidden', v !== tab);
-        if (navEl) {
-          navEl.classList.toggle('text-amber-400', v === tab);
-          navEl.classList.toggle('text-slate-400', v !== tab);
-        }
+    // =========================================================================
+    // 4. 画面遷移（トップ／パーティー編成／モンスター／ライブラリ）
+    // =========================================================================
+    function showScreen(name) {
+      state.screen = name;
+      ['home', 'party', 'monster', 'library'].forEach(s => {
+        const el = document.getElementById(`view-${s}`);
+        if (el) el.classList.toggle('hidden', s !== name);
       });
-
-      if (tab === 'result') renderResults();
-      if (tab === 'ref') renderGuardChecker();
-      if (tab === 'skills') renderSkills();
-      renderSummaryBar();
+      if (name === 'party') renderPartyScreen();
+      if (name === 'monster') { applyMonsterTab(); renderSummaryBar(); }
+      if (name === 'library') applyLibraryTab();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    function handleSummaryTap() {
-      switchTab(state.activeTab === 'result' ? 'setup' : 'result');
+    function applyMonsterTab() {
+      const tab = state.activeTab === 'result' ? 'result' : 'setup';
+      state.activeTab = tab;
+      const setupEl = document.getElementById('view-setup');
+      const resultEl = document.getElementById('view-result');
+      if (setupEl) setupEl.classList.toggle('hidden', tab !== 'setup');
+      if (resultEl) resultEl.classList.toggle('hidden', tab !== 'result');
+      const onCls = 'h-11 rounded-xl border text-xs font-black transition-all active:scale-[0.97] bg-amber-500/20 border-amber-400 text-amber-200 ring-1 ring-amber-400';
+      const offCls = 'h-11 rounded-xl border text-xs font-black transition-all active:scale-[0.97] bg-navy-800 border-slate-700 text-slate-300';
+      const sBtn = document.getElementById('mtab-setup');
+      const rBtn = document.getElementById('mtab-result');
+      if (sBtn) sBtn.className = tab === 'setup' ? onCls : offCls;
+      if (rBtn) rBtn.className = tab === 'result' ? onCls : offCls;
+      if (tab === 'result') renderResults();
     }
 
+    function applyLibraryTab() {
+      const tab = state.libraryTab === 'skills' ? 'skills' : 'ref';
+      state.libraryTab = tab;
+      const refEl = document.getElementById('view-ref');
+      const skillsEl = document.getElementById('view-skills');
+      if (refEl) refEl.classList.toggle('hidden', tab !== 'ref');
+      if (skillsEl) skillsEl.classList.toggle('hidden', tab !== 'skills');
+      const onCls = 'h-11 rounded-xl border text-xs font-black transition-all active:scale-[0.97] bg-emerald-500/20 border-emerald-400 text-emerald-200 ring-1 ring-emerald-400';
+      const offCls = 'h-11 rounded-xl border text-xs font-black transition-all active:scale-[0.97] bg-navy-800 border-slate-700 text-slate-300';
+      const refBtn = document.getElementById('ltab-ref');
+      const skBtn = document.getElementById('ltab-skills');
+      if (refBtn) refBtn.className = tab === 'ref' ? onCls : offCls;
+      if (skBtn) skBtn.className = tab === 'skills' ? onCls : offCls;
+      if (tab === 'ref') renderGuardChecker();
+      if (tab === 'skills') renderSkills();
+    }
+
+    // 旧タブ切り替えの互換ラッパー（各画面のボタン類の onclick から呼ばれる）
+    function switchTab(tab) {
+      if (tab === 'setup' || tab === 'result') {
+        state.activeTab = tab;
+        if (state.screen !== 'monster') {
+          showScreen('monster');
+          return;
+        }
+        applyMonsterTab();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } else if (tab === 'ref' || tab === 'skills') {
+        state.libraryTab = tab;
+        state.activeTab = tab;
+        if (state.screen !== 'library') {
+          showScreen('library');
+          return;
+        }
+        applyLibraryTab();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    }
+
+    function openPartyScreen(partyId) {
+      if (!getPartyById(partyId)) return;
+      state.currentPartyId = partyId;
+      showScreen('party');
+    }
+
+    function goBackFromParty() {
+      state.currentPartyId = null;
+      showScreen('home');
+    }
+
+    function goBackFromMonster() {
+      const rec = state.activeRecipeId ? getRecipeById(state.activeRecipeId) : null;
+      if (rec && rec.partyId && getPartyById(rec.partyId)) {
+        state.currentPartyId = rec.partyId;
+        showScreen('party');
+      } else {
+        showScreen('home');
+      }
+    }
+
+    function goBackFromLibrary() {
+      showScreen('home');
+    }
+
+    function openLibrary() {
+      showScreen('library');
+    }
+
+    // モンスター画面ヘッダー（所属・サイズ・状態など）の表示更新
     function renderSummaryBar() {
-      const fam = FAMILY_MAP[state.targetFamily];
-      const cand = state.candidates[state.selectedCandidateIdx] || state.candidates[0];
-      if (!fam || !cand) return;
+      const activeRec = state.activeRecipeId ? getRecipeById(state.activeRecipeId) : null;
 
-      const activeRec = state.activeRecipeId
-        ? state.savedRecipes.find(r => r.id === state.activeRecipeId)
-        : null;
-
-      document.getElementById('sum-fam-icon').textContent = fam.icon;
-      // 1行目：編集中のモンスター名を常時表示（未保存なら系統名）
-      const childMemoName = (state.nodeMemos.child && state.nodeMemos.child.name || '').trim();
-      document.getElementById('sum-fam-name').textContent =
-        (activeRec && activeRec.name) || childMemoName || fam.name;
-      document.getElementById('sum-rank').textContent = state.rank;
-      document.getElementById('sum-plus').textContent = `+${state.plusValue}`;
-      const sizeEl = document.getElementById('sum-size');
-      if (sizeEl) {
+      const subEl = document.getElementById('monster-screen-sub');
+      if (subEl) {
         if (activeRec) {
-          sizeEl.textContent = `${activeRec.size === 'L' ? 'L' : 'S'}サイズ`;
-          sizeEl.classList.remove('hidden');
+          const fam = FAMILY_MAP[activeRec.targetFamily] || FAMILIES[0];
+          const party = activeRec.partyId ? getPartyById(activeRec.partyId) : null;
+          const partyTxt = party
+            ? `👥 ${party.name}（${partySlotsUsed(party.id)}/${PARTY_SLOT_MAX}枠）`
+            : '未所属';
+          subEl.textContent = `${partyTxt}・${fam.short}・${activeRec.rank}+${activeRec.plusValue}`;
         } else {
-          sizeEl.classList.add('hidden');
+          subEl.textContent = '未保存の下書き';
         }
       }
 
-      // 2行目：所属パーティー（枠状況つき）とタップ先
-      const modeLabelEl = document.getElementById('sum-mode-label');
-      const tapHint = state.activeTab === 'result' ? '設定へ' : '結果へ';
-      if (activeRec) {
-        const party = activeRec.partyId ? getPartyById(activeRec.partyId) : null;
-        const partyTxt = party
-          ? `👥 ${party.name}（${partySlotsUsed(party.id)}/${PARTY_SLOT_MAX}枠）`
-          : '未所属';
-        modeLabelEl.textContent = `${partyTxt}・編集中・${tapHint}`;
-        modeLabelEl.className = 'text-[10px] font-bold text-amber-300/90 truncate mt-0.5';
-      } else if (state.newRecipePartyId && getPartyById(state.newRecipePartyId)) {
-        const party = getPartyById(state.newRecipePartyId);
-        modeLabelEl.textContent = `👥 ${party.name}（${partySlotsUsed(party.id)}/${PARTY_SLOT_MAX}枠）に新規作成・${tapHint}`;
-        modeLabelEl.className = 'text-[10px] font-bold text-indigo-300 truncate mt-0.5';
-      } else {
-        modeLabelEl.textContent =
-          `${state.mode === 'remake' ? '作り直し(親1固定)' : '自由配合'}・${state.activeTab === 'result' ? 'タップで設定へ' : 'タップで結果へ'}`;
-        modeLabelEl.className = 'text-[10px] text-slate-400 truncate mt-0.5';
+      const nameInput = document.getElementById('monster-name-input');
+      if (nameInput && activeRec && document.activeElement !== nameInput) {
+        nameInput.value = activeRec.name || '';
       }
 
-      // ヘッダー右端のパーティー＆マイレシピボタン件数＆アクティブ表示
-      const headerCountEl = document.getElementById('header-recipe-count');
-      const headerBtnEl = document.getElementById('header-recipe-btn');
-      if (headerCountEl) {
-        headerCountEl.textContent = `${state.savedRecipes.length}体`;
+      const sizeBtn = document.getElementById('monster-size-btn');
+      if (sizeBtn && activeRec) {
+        sizeBtn.textContent = activeRec.size === 'L'
+          ? 'サイズ：L（2枠）→ Sに変更'
+          : 'サイズ：S（1枠）→ Lに変更';
       }
-      if (headerBtnEl) {
-        headerBtnEl.className = `shrink-0 min-w-[76px] px-3.5 py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition-all ${
-          activeRec
-            ? 'bg-amber-500/15 border-amber-400/70'
-            : 'bg-navy-800/90 border-slate-700/80'
+
+      const statusBtn = document.getElementById('monster-status-btn');
+      if (statusBtn && activeRec) {
+        const meta = RECIPE_STATUS_META[getRecipeStatus(activeRec)];
+        statusBtn.textContent = `状態：${meta.label}（タップで切替）`;
+        statusBtn.className = `px-2.5 py-1.5 rounded-full text-[11px] font-black border active:scale-[0.96] ${meta.cls}`;
+      }
+
+      const progEl = document.getElementById('monster-progress');
+      if (progEl) {
+        const nodeKeys = ['p1', 'p2', 'gp0', 'gp1', 'gp2', 'gp3'];
+        const done = nodeKeys.filter(k => state.checkedNodes[k]).length;
+        progEl.textContent = `準備 ${done}/6`;
+        progEl.className = `px-2.5 py-1.5 rounded-full text-[11px] font-black border ${
+          done === 6
+            ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
+            : 'bg-navy-950 border-slate-700 text-amber-300'
         }`;
       }
 
-      const quickSaveBtn = document.getElementById('quick-save-recipe-btn');
-      if (quickSaveBtn) {
-        quickSaveBtn.textContent = activeRec ? '＋ 上書き保存' : '＋ 保存';
-        quickSaveBtn.classList.toggle('bg-amber-500', true);
-        quickSaveBtn.classList.toggle('border-amber-300', true);
-        quickSaveBtn.classList.toggle('bg-emerald-500', false);
-        quickSaveBtn.classList.toggle('border-emerald-300', false);
+      const partySel = document.getElementById('monster-party-select');
+      if (partySel && document.activeElement !== partySel) {
+        const cur = activeRec ? (activeRec.partyId || '') : '';
+        partySel.innerHTML = '<option value="">未所属</option>' + state.parties.map(p =>
+          `<option value="${p.id}">👥 ${escapeHtml(p.name)}（残り${partySlotsFree(p.id)}枠）</option>`
+        ).join('');
+        partySel.value = cur;
       }
 
-      // ※ヘッダー内の系統ボーナス表示（sum-stats-box）は廃止済み
+      const quickSaveBtn = document.getElementById('quick-save-recipe-btn');
+      if (quickSaveBtn && !quickSaveBtn.dataset.feedback) {
+        quickSaveBtn.textContent = activeRec ? '＋ 上書き保存' : '＋ 保存';
+      }
+    }
+
+    // モンスター画面ヘッダーの操作（すべて開いているモンスター1体だけに効く）
+    function onMonsterNameInput(value) {
+      const rec = state.activeRecipeId ? getRecipeById(state.activeRecipeId) : null;
+      if (!rec) return;
+      rec.name = String(value || '').slice(0, 24);
+      persistRecipesToStorage();
+      renderSavedRecipes();
+    }
+
+    function cycleActiveMonsterStatus() {
+      if (!state.activeRecipeId) return;
+      cycleRecipeStatus(state.activeRecipeId);
+      renderSummaryBar();
+    }
+
+    function toggleActiveMonsterSize() {
+      if (!state.activeRecipeId) return;
+      toggleRecipeSize(state.activeRecipeId);
+      renderSummaryBar();
+    }
+
+    function onMonsterPartyChange(selectEl) {
+      const rec = state.activeRecipeId ? getRecipeById(state.activeRecipeId) : null;
+      if (!rec || !selectEl) return;
+      const target = selectEl.value || null;
+      if (target === rec.partyId) return;
+      if (!target) {
+        unassignRecipe(rec.id);
+      } else {
+        assignRecipeToParty(rec.id, target);
+      }
+      renderSummaryBar();
     }
 
     // =========================================================================
@@ -2157,6 +2291,8 @@
     }
 
     function resetSettings() {
+      // モンスター画面の中でのリセットなので、開いているモンスターの条件だけを初期化する
+      // （activeRecipeId は外さない。初期化した条件はそのモンスターへ自動保存される）
       state.targetFamily = 'unknown';
       state.rank = 'X';
       state.plusValue = 100;
@@ -2164,7 +2300,6 @@
       state.secondaryStat = null;
       state.mode = 'remake';
       state.selectedCandidateIdx = 0;
-      state.activeRecipeId = null;
       recalculateAndRender();
     }
 
@@ -2524,6 +2659,7 @@
       runOptimization();
       renderResults();
       renderSummaryBar();
+      syncActiveRecipeProgress();
     }
 
     // =========================================================================
@@ -2658,15 +2794,14 @@
     }
 
     function clearNodeChecks() {
-      if (!confirm('家系図のメモ・チェックと目標スキルをすべて初期化しますか？')) return;
+      // 初期化の範囲は「今開いているモンスター1体分」のメモ・チェック・目標スキルだけ
+      if (!confirm('このモンスターの家系図メモ・チェックと目標スキルを初期化しますか？')) return;
       state.checkedNodes = {};
       state.nodeMemos = {};
       state.goalSkills = ['', '', ''];
-      state.activeRecipeId = null;
       syncActiveRecipeProgress();
       renderTreeCardsOnly();
       renderSummaryBar();
-      renderSavedRecipes();
 
       const btn = document.getElementById('clear-memos-btn');
       if (btn) {
@@ -2815,6 +2950,7 @@
           checkedNodes: JSON.parse(JSON.stringify(state.checkedNodes)),
           nodeMemos: JSON.parse(JSON.stringify(state.nodeMemos)),
           goalSkills: [...state.goalSkills],
+          activeRecipeId: state.activeRecipeId || null,
         };
         localStorage.setItem(STORAGE_KEY_WIP, JSON.stringify(wip));
       } catch (e) { /* 保存不可環境では無視 */ }
@@ -2842,32 +2978,18 @@
         state.checkedNodes = (wip.checkedNodes && typeof wip.checkedNodes === 'object') ? wip.checkedNodes : {};
         state.nodeMemos = (wip.nodeMemos && typeof wip.nodeMemos === 'object') ? wip.nodeMemos : {};
         state.goalSkills = Array.isArray(wip.goalSkills) ? [...wip.goalSkills, '', '', ''].slice(0, 3) : ['', '', ''];
+        // 下書きが「保存済みモンスターの編集中」だったかどうかを覚えておく（initAppで再接続に使う）
+        state._wipRecipeId = (typeof wip.activeRecipeId === 'string') ? wip.activeRecipeId : null;
+        state._wipHadContent =
+          Object.keys(state.nodeMemos).length > 0 ||
+          state.goalSkills.some(s => (s || '').trim()) ||
+          Object.values(state.checkedNodes).some(Boolean);
       } catch (e) { /* 壊れた下書きは無視 */ }
     }
 
-    function openRecipeModal() {
-      // 編集中のモンスターがあれば、名前欄にその名前を入れて上書き先を分かりやすくする
-      const input = document.getElementById('recipe-name-input');
-      const activeRec = state.activeRecipeId ? getRecipeById(state.activeRecipeId) : null;
-      if (input && activeRec) input.value = activeRec.name;
-      renderSavedRecipes();
-      document.getElementById('recipe-modal').classList.remove('hidden');
-    }
-
-    function closeRecipeModal() {
-      document.getElementById('recipe-modal').classList.add('hidden');
-    }
-
-    function saveCurrentRecipe(useDefaultName = false, forceNew = false) {
-      const input = document.getElementById('recipe-name-input');
-      const fam = FAMILY_MAP[state.targetFamily];
-      const defaultName = `${fam.short} (${STAT_MAP[state.primaryStat].short})`;
-      const childMemoName = (state.nodeMemos.child && state.nodeMemos.child.name || '').trim();
-      const name = useDefaultName
-        ? (childMemoName || defaultName)
-        : ((input && input.value || '').trim() || childMemoName || defaultName);
-
-      const snapshot = {
+    // 現在の編集内容（条件・家系メモ・目標スキル・基礎値）のスナップショット
+    function buildRecipeSnapshot() {
+      return {
         targetFamily: state.targetFamily,
         rank: state.rank,
         plusValue: state.plusValue,
@@ -2880,77 +3002,10 @@
         goalSkills: [...state.goalSkills],
         baseInputs: { ...state.baseInputs },
       };
-
-      // forceNew のときは編集中でも上書きせず、別モンスターとして保存する
-      const activeRecipe = (!forceNew && state.activeRecipeId)
-        ? state.savedRecipes.find(r => r.id === state.activeRecipeId)
-        : null;
-
-      if (activeRecipe) {
-        // 上書き保存：サイズと所属パーティーは保持する
-        Object.assign(activeRecipe, snapshot);
-        activeRecipe.name = name;
-      } else {
-        const recipe = {
-          id: 'rec_' + Date.now(),
-          name,
-          status: deriveRecipeStatus(snapshot.checkedNodes),
-          size: 'S',
-          partyId: null,
-          ...snapshot,
-        };
-        if (state.newRecipePartyId) {
-          // パーティーから「新規モンスターを作成」で始めた場合の保存先
-          const party = getPartyById(state.newRecipePartyId);
-          if (party && partySlotsFree(party.id) >= recipeSizeSlots(recipe)) {
-            recipe.partyId = party.id;
-          } else if (party) {
-            setTimeout(() => alert(`パーティー「${party.name}」の枠がいっぱいのため、未所属として保存しました。`), 0);
-          }
-          state.newRecipePartyId = null;
-        } else if (forceNew) {
-          // 「別モンスターとして新規保存」は、元のモンスターと同じパーティーに入れる（枠があれば）
-          const src = state.activeRecipeId ? getRecipeById(state.activeRecipeId) : null;
-          if (src && src.partyId && partySlotsFree(src.partyId) >= recipeSizeSlots(recipe)) {
-            recipe.partyId = src.partyId;
-          }
-        }
-        state.savedRecipes.unshift(recipe);
-        state.activeRecipeId = recipe.id;
-      }
-      persistRecipesToStorage();
-      if (input) input.value = '';
-      renderSavedRecipes();
-      renderSummaryBar();
-
-      if (useDefaultName) {
-        const saveBtn = document.getElementById('quick-save-recipe-btn');
-        if (saveBtn) {
-          saveBtn.textContent = activeRecipe ? '✓ 上書き保存' : '✓ 保存';
-          saveBtn.classList.add('bg-emerald-500', 'border-emerald-300');
-          saveBtn.classList.remove('bg-amber-500', 'border-amber-300');
-          setTimeout(() => {
-            saveBtn.textContent = state.activeRecipeId ? '＋ 上書き保存' : '＋ 保存';
-            saveBtn.classList.remove('bg-emerald-500', 'border-emerald-300');
-            saveBtn.classList.add('bg-amber-500', 'border-amber-300');
-          }, 1500);
-        }
-      }
     }
 
-    function loadRecipe(id) {
-      const rec = state.savedRecipes.find(r => r.id === id);
-      if (!rec) return;
-      // 既存モンスターの編集に移るので、新規作成の保存先指定は解除する
-      state.newRecipePartyId = null;
-      if (state.activeRecipeId === id) {
-        state.activeRecipeId = null;
-        recalculateAndRender();
-        renderSummaryBar();
-        renderSavedRecipes();
-        closeRecipeModal();
-        return;
-      }
+    // 保存済みモンスターの内容を編集状態へ読み込む
+    function applyRecipeToState(rec) {
       state.targetFamily = rec.targetFamily;
       state.rank = rec.rank;
       state.plusValue = rec.plusValue;
@@ -2974,11 +3029,63 @@
         state.goalSkills = [...childSkills, '', '', ''].slice(0, 3);
       }
       state.activeRecipeId = rec.id;
-      recalculateAndRender();
-      closeRecipeModal();
-      if (state.activeTab !== 'setup' && state.activeTab !== 'result') {
-        switchTab('result');
+    }
+
+    // 配合表画面の「保存」ボタン：保存先は選ばせず、開いているモンスターへの上書き保存のみ
+    function saveCurrentRecipe(useDefaultName = false) {
+      const fam = FAMILY_MAP[state.targetFamily];
+      const defaultName = `${fam.short} (${STAT_MAP[state.primaryStat].short})`;
+      const childMemoName = (state.nodeMemos.child && state.nodeMemos.child.name || '').trim();
+      const nameInput = document.getElementById('monster-name-input');
+      const typedName = nameInput ? (nameInput.value || '').trim() : '';
+      const snapshot = buildRecipeSnapshot();
+      const activeRecipe = state.activeRecipeId ? getRecipeById(state.activeRecipeId) : null;
+
+      if (activeRecipe) {
+        Object.assign(activeRecipe, snapshot);
+        activeRecipe.name = typedName || childMemoName || (activeRecipe.name || '').trim() || defaultName;
+      } else {
+        // モンスター未選択で保存された場合は、未所属の新規モンスターとして保存する
+        const recipe = {
+          id: 'rec_' + Date.now(),
+          name: typedName || childMemoName || defaultName,
+          status: deriveRecipeStatus(snapshot.checkedNodes),
+          size: 'S',
+          partyId: null,
+          ...snapshot,
+        };
+        state.savedRecipes.unshift(recipe);
+        state.activeRecipeId = recipe.id;
       }
+      persistRecipesToStorage();
+      renderSavedRecipes();
+      renderSummaryBar();
+
+      if (useDefaultName) {
+        const saveBtn = document.getElementById('quick-save-recipe-btn');
+        if (saveBtn) {
+          saveBtn.dataset.feedback = '1';
+          saveBtn.textContent = '✓ 保存しました';
+          saveBtn.classList.add('bg-emerald-500', 'border-emerald-300');
+          saveBtn.classList.remove('bg-amber-500', 'border-amber-300');
+          setTimeout(() => {
+            delete saveBtn.dataset.feedback;
+            saveBtn.textContent = state.activeRecipeId ? '＋ 上書き保存' : '＋ 保存';
+            saveBtn.classList.remove('bg-emerald-500', 'border-emerald-300');
+            saveBtn.classList.add('bg-amber-500', 'border-amber-300');
+          }, 1500);
+        }
+      }
+    }
+
+    // モンスターを開く（そのモンスター専用のメモ画面へ）
+    function loadRecipe(id) {
+      const rec = getRecipeById(id);
+      if (!rec) return;
+      applyRecipeToState(rec);
+      state.activeTab = 'result';
+      recalculateAndRender();
+      showScreen('monster');
     }
 
     function deleteRecipe(id, event) {
@@ -3047,12 +3154,19 @@
     // =========================================================================
     function createParty() {
       const input = document.getElementById('party-name-input');
-      const name = ((input && input.value) || '').trim() || `パーティー${state.parties.length + 1}`;
-      state.parties.push({ id: 'pty_' + Date.now(), name });
+      let name = ((input && input.value) || '').trim();
+      if (!name) {
+        // 名前は任意：未入力なら「パーティー1」「パーティー2」…の自動名にする
+        let n = state.parties.length + 1;
+        while (state.parties.some(p => p.name === `パーティー${n}`)) n++;
+        name = `パーティー${n}`;
+      }
+      const party = { id: 'pty_' + Date.now(), name: name.slice(0, 24) };
+      state.parties.push(party);
       if (input) input.value = '';
       persistPartiesToStorage();
       renderSavedRecipes();
-      renderSummaryBar();
+      openPartyScreen(party.id);
     }
 
     function renameParty(id, event) {
@@ -3069,6 +3183,10 @@
       renderSummaryBar();
     }
 
+    function renameCurrentParty(event) {
+      if (state.currentPartyId) renameParty(state.currentPartyId, event);
+    }
+
     function deleteParty(id, event) {
       if (event) event.stopPropagation();
       const party = getPartyById(id);
@@ -3077,11 +3195,18 @@
       if (!confirm(`パーティー「${party.name}」を削除しますか？\n中のモンスター${members.length}体は削除されず、未所属になります。`)) return;
       members.forEach(r => { r.partyId = null; });
       state.parties = state.parties.filter(p => p.id !== id);
-      if (state.newRecipePartyId === id) state.newRecipePartyId = null;
       persistPartiesToStorage();
       persistRecipesToStorage();
       renderSavedRecipes();
       renderSummaryBar();
+      if (state.currentPartyId === id) {
+        state.currentPartyId = null;
+        showScreen('home');
+      }
+    }
+
+    function deleteCurrentParty(event) {
+      if (state.currentPartyId) deleteParty(state.currentPartyId, event);
     }
 
     function assignRecipeToParty(recipeId, partyId) {
@@ -3130,21 +3255,33 @@
       renderSummaryBar();
     }
 
-    function addActiveRecipeToParty(partyId, event) {
-      if (event) event.stopPropagation();
-      if (!state.activeRecipeId) return;
-      assignRecipeToParty(state.activeRecipeId, partyId);
+    // 新しいモンスターのレコードを作る（作った瞬間に保存される）
+    function createMonsterRecord(partyId) {
+      const recipe = {
+        id: 'rec_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
+        name: '',
+        status: 'want',
+        size: 'S',
+        partyId: partyId || null,
+        targetFamily: 'unknown',
+        rank: 'X',
+        plusValue: 100,
+        primaryStat: 'atk',
+        secondaryStat: null,
+        mode: 'remake',
+        selectedCandidateIdx: 0,
+        checkedNodes: {},
+        nodeMemos: {},
+        goalSkills: ['', '', ''],
+        baseInputs: { hp: 1000, mp: 800, atk: 1000, def: 1000, spd: 1000, int: 1000 },
+      };
+      state.savedRecipes.unshift(recipe);
+      persistRecipesToStorage();
+      return recipe;
     }
 
-    function clearNewRecipeParty(event) {
-      if (event) event.stopPropagation();
-      state.newRecipePartyId = null;
-      renderSavedRecipes();
-      renderSummaryBar();
-    }
-
-    // パーティーの中で新しいモンスターを作り始める（編集状態を初期化して設定タブへ）
-    function startNewMonsterInParty(partyId, event) {
+    // パーティー編成画面から新しいモンスターを作る（作成は編成画面からだけ）
+    function addMonsterToParty(partyId, event) {
       if (event) event.stopPropagation();
       const party = getPartyById(partyId);
       if (!party) return;
@@ -3152,13 +3289,67 @@
         alert(`パーティー「${party.name}」の枠がいっぱいです。`);
         return;
       }
-      // 編集中モンスターの変更は自動保存されるため、未保存の作業がある場合だけ確認する
-      const hasUnsavedWork = !state.activeRecipeId && (
-        Object.keys(state.nodeMemos).length > 0 || state.goalSkills.some(s => (s || '').trim())
-      );
-      if (hasUnsavedWork && !confirm('未保存の編集中メモがあります。新規作成に切り替えると消えますが、よろしいですか？')) return;
+      const recipe = createMonsterRecord(partyId);
+      applyRecipeToState(recipe);
+      state.activeTab = 'setup';
+      recalculateAndRender();
+      showScreen('monster');
+    }
 
-      state.newRecipePartyId = partyId;
+    // トップ画面の未所属セクションから新しいモンスターを作る
+    function addMonsterUnassigned(event) {
+      if (event) event.stopPropagation();
+      const recipe = createMonsterRecord(null);
+      applyRecipeToState(recipe);
+      state.activeTab = 'setup';
+      recalculateAndRender();
+      showScreen('monster');
+    }
+
+    // 編成リスト側の操作でモンスターを複製する
+    function duplicateRecipe(id, event) {
+      if (event) event.stopPropagation();
+      const src = getRecipeById(id);
+      if (!src) return;
+      if (src.partyId && partySlotsFree(src.partyId) < recipeSizeSlots(src)) {
+        alert('パーティーの枠が足りないため、コピーできません。');
+        return;
+      }
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = 'rec_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+      copy.name = (src.name && src.name.trim() ? `${src.name.trim()}（コピー）` : 'コピー').slice(0, 40);
+      const idx = state.savedRecipes.findIndex(r => r.id === id);
+      state.savedRecipes.splice(idx + 1, 0, copy);
+      persistRecipesToStorage();
+      renderSavedRecipes();
+      renderSummaryBar();
+    }
+
+    // 下書き（未保存の編集内容）を未所属モンスターとして開く
+    function openDraftMonster() {
+      const snapshot = buildRecipeSnapshot();
+      const fam = FAMILY_MAP[state.targetFamily];
+      const childMemoName = (state.nodeMemos.child && state.nodeMemos.child.name || '').trim();
+      const recipe = {
+        id: 'rec_' + Date.now(),
+        name: childMemoName || `${fam.short} (${STAT_MAP[state.primaryStat].short})`,
+        status: deriveRecipeStatus(snapshot.checkedNodes),
+        size: 'S',
+        partyId: null,
+        ...snapshot,
+      };
+      state.savedRecipes.unshift(recipe);
+      state.hasDraft = false;
+      state.activeRecipeId = recipe.id;
+      persistRecipesToStorage();
+      state.activeTab = 'result';
+      recalculateAndRender();
+      showScreen('monster');
+    }
+
+    function discardDraft() {
+      if (!confirm('未保存の下書きを破棄しますか？')) return;
+      state.hasDraft = false;
       state.activeRecipeId = null;
       state.targetFamily = 'unknown';
       state.rank = 'X';
@@ -3171,12 +3362,24 @@
       state.nodeMemos = {};
       state.goalSkills = ['', '', ''];
       state.baseInputs = { hp: 1000, mp: 800, atk: 1000, def: 1000, spd: 1000, int: 1000 };
-      closeRecipeModal();
+      try { localStorage.removeItem(STORAGE_KEY_WIP); } catch (e) { /* 保存不可環境では無視 */ }
       recalculateAndRender();
-      switchTab('setup');
+      renderSavedRecipes();
+      renderSummaryBar();
     }
 
-    // モンスター1体のカード（パーティー内／未所属で共通）
+    // モンスターの表示名（名前未入力時のフォールバックつき）
+    function recipeDisplayName(rec) {
+      if (rec.name && rec.name.trim()) return rec.name.trim();
+      const childName = (rec.nodeMemos && rec.nodeMemos.child && rec.nodeMemos.child.name || '').trim();
+      if (childName) return childName;
+      const fam = FAMILY_MAP[rec.targetFamily] || FAMILIES[0];
+      const priShort = STAT_MAP[rec.primaryStat] ? STAT_MAP[rec.primaryStat].short : '';
+      return `${fam.short} (${priShort})`;
+    }
+
+    // モンスター1体のカード（パーティー編成／未所属で共通）
+    // 名前＋サイズ＋状態を出し、名前の下に持たせたいスキル3つを小さい文字で並べる
     function renderMonsterCard(rec, inParty) {
       const fam = FAMILY_MAP[rec.targetFamily] || FAMILIES[0];
       const isActive = rec.id === state.activeRecipeId;
@@ -3202,13 +3405,12 @@
             <span class="text-lg leading-none shrink-0 mt-0.5">${fam.icon}</span>
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-black text-white break-all">${escapeHtml(rec.name)}</span>
+                <span class="text-xs font-black text-white break-all">${escapeHtml(recipeDisplayName(rec))}</span>
                 ${isActive ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[9px] font-black shrink-0">編集中</span>' : ''}
-                <span class="px-1.5 py-0.5 rounded bg-navy-950 border border-slate-600 text-[9px] font-black text-sky-300 shrink-0">${size}サイズ</span>
+                <span class="px-1.5 py-0.5 rounded bg-navy-950 border border-slate-600 text-[9px] font-black text-sky-300 shrink-0">${size}サイズ（${size === 'L' ? 2 : 1}枠）</span>
               </div>
-              <div class="text-[10px] text-slate-400 mt-0.5">
-                ${fam.short}・${rec.rank}+${rec.plusValue}・${STAT_MAP[rec.primaryStat].short}${secLabel}
-              </div>
+              <div class="text-[10px] font-bold text-slate-300 mt-0.5 break-all">${goals.length > 0 ? goals.map(g => escapeHtml(g)).join(' ／ ') : 'スキル未設定'}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${fam.short}・${rec.rank}+${rec.plusValue}・${STAT_MAP[rec.primaryStat].short}${secLabel}</div>
             </div>
             <button type="button" onclick="deleteRecipe('${rec.id}', event)"
               aria-label="削除"
@@ -3227,6 +3429,8 @@
               class="px-2 py-0.5 rounded-full text-[10px] font-black border bg-navy-950 border-slate-600 text-slate-200 active:scale-[0.96]">
               ${size === 'L' ? 'Sサイズに変更' : 'Lサイズに変更'}
             </button>
+            <button type="button" onclick="duplicateRecipe('${rec.id}', event)"
+              class="px-2 py-0.5 rounded-full text-[10px] font-black border bg-navy-950 border-slate-600 text-slate-200 active:scale-[0.96]">コピー</button>
             ${inParty ? `
               <button type="button" onclick="unassignRecipe('${rec.id}', event)"
                 class="px-2 py-0.5 rounded-full text-[10px] font-black border bg-navy-950 border-slate-600 text-slate-200 active:scale-[0.96]">外す</button>
@@ -3239,112 +3443,134 @@
               </select>
             ` : '')}
           </div>
-          ${goals.length > 0 ? `
-            <div class="flex flex-wrap gap-1 mt-2 pt-1.5 border-t border-slate-700/50">
-              ${goals.map(g => `<span class="px-1.5 py-0.5 rounded bg-navy-950/80 border border-slate-700 text-[9px] font-bold text-slate-300">🎯 ${escapeHtml(g)}</span>`).join('')}
-            </div>
-          ` : ''}
         </div>
       `;
     }
 
-    function renderSavedRecipes() {
-      const countEl = document.getElementById('recipe-modal-count');
-      const headerCountEl = document.getElementById('header-recipe-count');
-      const listEl = document.getElementById('saved-recipes-list');
-      const saveBtn = document.getElementById('recipe-save-btn');
-      if (countEl) countEl.textContent = `${state.parties.length}組・${state.savedRecipes.length}体`;
-      if (headerCountEl) headerCountEl.textContent = `${state.savedRecipes.length}体`;
-      if (saveBtn) saveBtn.textContent = state.activeRecipeId ? '✓ 上書き保存' : '＋ 保存';
-
-      // 保存フォームの補助行（上書きの明示／保存先パーティーの明示）
-      const activeRec = state.activeRecipeId ? getRecipeById(state.activeRecipeId) : null;
-      const asNewRow = document.getElementById('save-as-new-row');
-      if (asNewRow) {
-        asNewRow.classList.toggle('hidden', !activeRec);
-        asNewRow.classList.toggle('flex', !!activeRec);
-      }
-      const partyRow = document.getElementById('save-party-row');
-      if (partyRow) {
-        const targetParty = (!activeRec && state.newRecipePartyId) ? getPartyById(state.newRecipePartyId) : null;
-        partyRow.classList.toggle('hidden', !targetParty);
-        partyRow.classList.toggle('flex', !!targetParty);
-        if (targetParty) {
-          const noteEl = document.getElementById('save-party-note');
-          if (noteEl) noteEl.textContent = `保存先：👥 ${targetParty.name}（残り${partySlotsFree(targetParty.id)}枠）`;
-        }
-      }
-
+    // パーティー編成画面の描画（枠の使用状況はヘッダーに常時表示）
+    function renderPartyScreen() {
+      const party = state.currentPartyId ? getPartyById(state.currentPartyId) : null;
+      const nameEl = document.getElementById('party-screen-name');
+      const slotsEl = document.getElementById('party-screen-slots');
+      const pipsEl = document.getElementById('party-screen-pips');
+      const listEl = document.getElementById('party-members-list');
+      const addBox = document.getElementById('party-add-box');
       if (!listEl) return;
-
-      if (state.parties.length === 0 && state.savedRecipes.length === 0) {
-        listEl.innerHTML = `
-          <div class="rounded-2xl bg-navy-950/70 border border-slate-800 p-5 text-center space-y-1">
-            <div class="text-xs font-bold text-slate-400">まだパーティーもモンスターも保存されていません</div>
-            <div class="text-[10px] text-slate-500">上の入力欄から現在の配合とメモを保存するか、先にパーティーを作れます</div>
-          </div>
-        `;
+      if (!party) {
+        if (nameEl) nameEl.textContent = 'パーティー';
+        if (slotsEl) slotsEl.textContent = '';
+        if (pipsEl) pipsEl.innerHTML = '';
+        listEl.innerHTML = '';
+        if (addBox) addBox.innerHTML = '';
         return;
       }
-
-      let html = '';
-
-      // パーティー一覧（枠ピップ＋所属モンスター）
-      state.parties.forEach(party => {
-        const members = partyMembers(party.id);
-        const used = partySlotsUsed(party.id);
-        const free = PARTY_SLOT_MAX - used;
-        const pips = [0, 1, 2, 3].map(i =>
+      const members = partyMembers(party.id);
+      const used = partySlotsUsed(party.id);
+      const free = PARTY_SLOT_MAX - used;
+      if (nameEl) nameEl.textContent = party.name;
+      if (slotsEl) slotsEl.textContent = `${used}/${PARTY_SLOT_MAX}枠・${members.length}体`;
+      if (pipsEl) {
+        pipsEl.innerHTML = [0, 1, 2, 3].map(i =>
           `<span class="w-2.5 h-2.5 rounded-full ${i < used ? 'bg-amber-400' : 'bg-slate-700'}"></span>`
         ).join('');
-        const activeRecForParty = activeRec && activeRec.partyId !== party.id ? activeRec : null;
-        const canAddActive = activeRecForParty && free >= recipeSizeSlots(activeRecForParty);
+      }
+      listEl.innerHTML = members.length > 0
+        ? members.map(r => renderMonsterCard(r, true)).join('')
+        : '<div class="rounded-2xl bg-navy-950/70 border border-slate-800 p-5 text-center text-xs font-bold text-slate-400">まだモンスターがいません。下のボタンから追加できます</div>';
+      if (addBox) {
+        addBox.innerHTML = free >= 1
+          ? `<button type="button" onclick="addMonsterToParty('${party.id}', event)"
+              class="w-full h-12 rounded-2xl bg-indigo-500/25 border border-indigo-400/60 text-indigo-100 text-sm font-black active:scale-[0.98]">＋ モンスターを追加（残り${free}枠）</button>`
+          : '<div class="text-center text-[11px] font-bold text-slate-500 py-2">枠がいっぱいです（4/4枠）</div>';
+      }
+    }
 
-        html += `
-          <div class="rounded-2xl border border-indigo-400/40 bg-indigo-500/10 p-3 space-y-2">
-            <div class="flex items-center gap-2">
-              <span class="text-base leading-none shrink-0">👥</span>
-              <div class="flex-1 min-w-0">
-                <div class="text-xs font-black text-white truncate">${escapeHtml(party.name)}</div>
-                <div class="flex items-center gap-1.5 mt-1">
+    // 一覧描画の入口（トップ画面のパーティー選択・未所属・下書き／パーティー編成画面）
+    function renderSavedRecipes() {
+      // トップ画面：パーティー選択リスト
+      const homeListEl = document.getElementById('home-party-list');
+      if (homeListEl) {
+        if (state.parties.length === 0) {
+          homeListEl.innerHTML = `
+            <div class="rounded-2xl bg-navy-950/70 border border-slate-800 p-5 text-center space-y-1">
+              <div class="text-xs font-bold text-slate-400">まだパーティーがありません</div>
+              <div class="text-[10px] text-slate-500">上の「パーティーを作る」から始めましょう</div>
+            </div>
+          `;
+        } else {
+          homeListEl.innerHTML = state.parties.map(party => {
+            const members = partyMembers(party.id);
+            const used = partySlotsUsed(party.id);
+            const pips = [0, 1, 2, 3].map(i =>
+              `<span class="w-2.5 h-2.5 rounded-full ${i < used ? 'bg-amber-400' : 'bg-slate-700'}"></span>`
+            ).join('');
+            const memberNames = members.map(r => escapeHtml(recipeDisplayName(r))).join('、');
+            return `
+              <button type="button" onclick="openPartyScreen('${party.id}')"
+                class="w-full rounded-2xl border border-indigo-400/40 bg-indigo-500/10 p-3.5 text-left transition-all active:scale-[0.99]">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg leading-none shrink-0">👥</span>
+                  <span class="flex-1 min-w-0 text-sm font-black text-white truncate">${escapeHtml(party.name)}</span>
+                  <span class="text-slate-400 text-sm font-black shrink-0">→</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1.5">
                   <span class="flex items-center gap-0.5">${pips}</span>
                   <span class="text-[10px] font-bold text-slate-300">${used}/${PARTY_SLOT_MAX}枠・${members.length}体</span>
                 </div>
-              </div>
-              <button type="button" onclick="renameParty('${party.id}', event)"
-                class="px-2 py-1 rounded-lg bg-navy-900 border border-slate-600 text-[10px] font-extrabold text-slate-200 active:scale-[0.96] shrink-0">名前変更</button>
-              <button type="button" onclick="deleteParty('${party.id}', event)"
-                class="px-2 py-1 rounded-lg bg-navy-900 border border-slate-600 text-[10px] font-extrabold text-slate-400 hover:text-red-400 active:scale-[0.96] shrink-0">削除</button>
-            </div>
-            ${members.length > 0
-              ? `<div class="space-y-2">${members.map(r => renderMonsterCard(r, true)).join('')}</div>`
-              : '<div class="text-[10px] text-slate-400 text-center py-1">まだモンスターがいません</div>'}
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${canAddActive ? `
-                <button type="button" onclick="addActiveRecipeToParty('${party.id}', event)"
-                  class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/60 text-[10px] font-extrabold text-amber-200 active:scale-[0.96]">＋ 編集中のモンスターを入れる</button>
-              ` : ''}
-              ${free >= 1 ? `
-                <button type="button" onclick="startNewMonsterInParty('${party.id}', event)"
-                  class="px-2.5 py-1.5 rounded-lg bg-indigo-500/25 border border-indigo-400/60 text-[10px] font-extrabold text-indigo-100 active:scale-[0.96]">＋ 新規モンスターを作成</button>
-              ` : '<span class="text-[10px] font-bold text-slate-500">枠がいっぱいです</span>'}
-            </div>
-          </div>
-        `;
-      });
-
-      // 未所属のモンスター
-      const unaffiliated = state.savedRecipes.filter(r => !r.partyId);
-      if (unaffiliated.length > 0) {
-        html += `
-          <div>
-            <div class="text-[11px] font-extrabold text-slate-300 px-0.5 pb-1.5">未所属のモンスター</div>
-            <div class="space-y-2">${unaffiliated.map(r => renderMonsterCard(r, false)).join('')}</div>
-          </div>
-        `;
+                ${memberNames
+                  ? `<div class="text-[10px] text-slate-400 mt-1 truncate">${memberNames}</div>`
+                  : '<div class="text-[10px] text-slate-500 mt-1">モンスター未登録</div>'}
+              </button>
+            `;
+          }).join('');
+        }
       }
 
-      listEl.innerHTML = html;
+      // トップ画面：未保存の下書き
+      const draftBox = document.getElementById('home-draft-box');
+      if (draftBox) {
+        if (state.hasDraft) {
+          draftBox.classList.remove('hidden');
+          draftBox.innerHTML = `
+            <div class="rounded-2xl bg-amber-500/10 border border-amber-400/50 p-3.5 space-y-2">
+              <div class="text-xs font-black text-amber-200">未保存の下書きがあります</div>
+              <div class="text-[10px] text-slate-400">前回の編集中メモが残っています。モンスターとして開くか、破棄できます。</div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="openDraftMonster()"
+                  class="flex-1 h-10 rounded-xl bg-amber-500 text-slate-950 text-xs font-black active:scale-[0.97]">モンスターとして開く</button>
+                <button type="button" onclick="discardDraft()"
+                  class="h-10 px-3.5 rounded-xl bg-navy-800 border border-slate-600 text-xs font-bold text-slate-300 active:scale-[0.97]">破棄</button>
+              </div>
+            </div>
+          `;
+        } else {
+          draftBox.classList.add('hidden');
+          draftBox.innerHTML = '';
+        }
+      }
+
+      // トップ画面：未所属のモンスター
+      const unaBox = document.getElementById('home-unassigned-box');
+      if (unaBox) {
+        const unaffiliated = state.savedRecipes.filter(r => !r.partyId);
+        if (unaffiliated.length > 0) {
+          unaBox.classList.remove('hidden');
+          unaBox.innerHTML = `
+            <div class="space-y-2">
+              <h2 class="text-xs font-extrabold text-slate-300 tracking-wider px-0.5">未所属のモンスター</h2>
+              <div class="space-y-2">${unaffiliated.map(r => renderMonsterCard(r, false)).join('')}</div>
+              <button type="button" onclick="addMonsterUnassigned(event)"
+                class="w-full h-11 rounded-2xl bg-navy-800 border border-slate-600 text-slate-200 text-xs font-black active:scale-[0.98]">＋ 未所属モンスターを追加</button>
+            </div>
+          `;
+        } else {
+          unaBox.classList.add('hidden');
+          unaBox.innerHTML = '';
+        }
+      }
+
+      // パーティー編成画面の再描画
+      if (state.screen === 'party') renderPartyScreen();
     }
 
     // =========================================================================
@@ -3358,13 +3584,13 @@
         state.selectedGuardIds.push(id);
       }
       renderGuardChecker();
-      if (state.activeTab === 'skills') renderSkills();
+      renderSkills();
     }
 
     function clearGuardChecker() {
       state.selectedGuardIds = [];
       renderGuardChecker();
-      if (state.activeTab === 'skills') renderSkills();
+      renderSkills();
     }
 
     function renderGuardChecker() {
@@ -3506,10 +3732,12 @@
       if (clearBtn) clearBtn.classList.add('hidden');
 
       state.expandedSkills.add(target.id);
-      if (state.activeTab !== 'skills') {
-        switchTab('skills');
+      state.libraryTab = 'skills';
+      state.activeTab = 'skills';
+      if (state.screen !== 'library') {
+        showScreen('library');
       } else {
-        renderSkills();
+        applyLibraryTab();
       }
       setTimeout(() => {
         const card = document.getElementById(`skill-card-${target.id}`);
@@ -3646,17 +3874,28 @@
       renderSummaryBar();
       renderSettings();
       renderResults();
-      persistWorkInProgress();
+      syncActiveRecipeProgress();
     }
 
     function initApp() {
       loadRecipesFromStorage();
-      if (!state.activeRecipeId) restoreWorkInProgress();
+      restoreWorkInProgress();
+      // 下書きが保存済みモンスターの編集中だった場合は、そのモンスターに再接続する。
+      // どのモンスターにも属さない下書きは、トップ画面に「未保存の下書き」として出す。
+      if (state._wipRecipeId && getRecipeById(state._wipRecipeId)) {
+        state.activeRecipeId = state._wipRecipeId;
+        state.hasDraft = false;
+      } else if (state._wipHadContent) {
+        state.hasDraft = true;
+      }
       recalculateAndRender();
       renderGuardChecker();
       renderSkills();
-      // 起動時は通常のトップ（配合設定）画面を表示する（一覧はヘッダーのボタンから開く）
+      renderSavedRecipes();
+      // 起動時はパーティーのトップ画面から始める
+      showScreen('home');
     }
+
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initApp);
